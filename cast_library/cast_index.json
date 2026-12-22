@@ -1,0 +1,551 @@
+{
+ "da": "#FFE0B2",
+ "so_nhan_vat": 21,
+ "bieu_cam": [
+  "tu_tin",
+  "cuoi_hip",
+  "ngac_nhien",
+  "hoang_so",
+  "chan_nan",
+  "cuoi_gian",
+  "gian_quat",
+  "meu",
+  "nghi_ngo",
+  "cuoi_tru",
+  "choang_vang",
+  "nghien_rang",
+  "bat_luc",
+  "xanh_mat",
+  "cuoi_ac",
+  "khoc_suoi",
+  "phong_ma",
+  "soc_nang",
+  "bieu_moi",
+  "long_lanh",
+  "dau_don",
+  "nhay_mat",
+  "ngo_ngac",
+  "cuoi_sac",
+  "vui_tuoi",
+  "o_bat_ngo",
+  "rang_ro",
+  "binh_yen",
+  "liec_kho_chiu",
+  "nhiu_mat",
+  "do_mat",
+  "cuoi_ra_nuoc_mat",
+  "mat_sao",
+  "nhan_nho",
+  "dac_y",
+  "ngap"
+ ],
+ "dong_tac": [
+  "arms_crossed",
+  "cry",
+  "facepalm",
+  "hands_hips",
+  "idle",
+  "jump_joy",
+  "laugh",
+  "nod",
+  "point",
+  "recoil",
+  "run",
+  "shake_head",
+  "shrug",
+  "sneak",
+  "stomp",
+  "talk",
+  "think",
+  "victory",
+  "walk",
+  "wave"
+ ],
+ "kieu_lia": [
+  "dutch_tilt",
+  "flycam",
+  "ots",
+  "over_back",
+  "speed_ramp",
+  "three_quarter",
+  "top_down",
+  "whip_pan",
+  "zoom_in",
+  "zoom_out_reveal"
+ ],
+ "nhan_vat": [
+  {
+   "id": "ruoi",
+   "ten": "Ruồi",
+   "tuoi": 15,
+   "nhom": "chinh",
+   "toc": {
+    "kieu": "messy_ahoge",
+    "mau": "#1C1C20"
+   },
+   "mau": {
+    "shirtColor": "#FACC15",
+    "accentColor": "#111827",
+    "pantsColor": "#374151",
+    "shoeColor": "#F9FAFB",
+    "soleColor": "#FACC15"
+   },
+   "phu_kien": [
+    "hoodie",
+    "two_tone",
+    "zipper",
+    "glasses_round",
+    "bag"
+   ],
+   "scale": 1,
+   "face_mac_dinh": 1
+  },
+  {
+   "id": "nam_01",
+   "ten": "Bạn thân",
+   "tuoi": 15,
+   "nhom": "nam",
+   "toc": {
+    "kieu": "fluffy_brown",
+    "mau": "#6B3E26"
+   },
+   "mau": {
+    "shirtColor": "#4D6B45",
+    "accentColor": "#F3E9CF",
+    "pantsColor": "#3B6EA5",
+    "shoeColor": "#F9FAFB"
+   },
+   "phu_kien": [
+    "bomber",
+    "zipper"
+   ],
+   "scale": 1,
+   "face_mac_dinh": 2
+  },
+  {
+   "id": "nam_02",
+   "ten": "Mọt sách",
+   "tuoi": 15,
+   "nhom": "nam",
+   "toc": {
+    "kieu": "side_part",
+    "mau": "#17171B"
+   },
+   "mau": {
+    "shirtColor": "#1E3A5F",
+    "accentColor": "#F9FAFB",
+    "pantsColor": "#4B5563",
+    "shoeColor": "#3F2A1D"
+   },
+   "phu_kien": [
+    "v_neck",
+    "glasses_square"
+   ],
+   "scale": 1,
+   "face_mac_dinh": 25
+  },
+  {
+   "id": "nam_03",
+   "ten": "Thể thao",
+   "tuoi": 16,
+   "nhom": "nam",
+   "toc": {
+    "kieu": "spiky",
+    "mau": "#1F1A17"
+   },
+   "mau": {
+    "shirtColor": "#DC2626",
+    "accentColor": "#F9FAFB",
+    "pantsColor": "#1F2937",
+    "shoeColor": "#DC2626"
+   },
+   "phu_kien": [
+    "stripes",
+    "cap_backward"
+   ],
+   "scale": 1,
+   "face_mac_dinh": 6
+  },
+  {
+   "id": "nam_04",
+   "ten": "Giao hàng",
+   "tuoi": 22,
+   "nhom": "nam",
+   "toc": {
+    "kieu": "short_brown",
+    "mau": "#3B2417"
+   },
+   "mau": {
+    "shirtColor": "#F97316",
+    "accentColor": "#1D4ED8",
+    "pantsColor": "#374151",
+    "shoeColor": "#1F2937"
+   },
+   "phu_kien": [
+    "polo",
+    "cap"
+   ],
+   "scale": 1.06,
+   "face_mac_dinh": 25
+  },
+  {
+   "id": "nam_05",
+   "ten": "Chủ tiệm",
+   "tuoi": 35,
+   "nhom": "nam",
+   "toc": {
+    "kieu": "neat_combed",
+    "mau": "#2E1F16"
+   },
+   "mau": {
+    "shirtColor": "#BFE0F5",
+    "accentColor": "#8B5E3C",
+    "pantsColor": "#4B5563",
+    "shoeColor": "#5B3A24"
+   },
+   "phu_kien": [
+    "collar",
+    "rolled_sleeves",
+    "apron"
+   ],
+   "scale": 1.08,
+   "face_mac_dinh": 27
+  },
+  {
+   "id": "nam_06",
+   "ten": "Công tử",
+   "tuoi": 25,
+   "nhom": "nam",
+   "toc": {
+    "kieu": "slick_back",
+    "mau": "#111A2E"
+   },
+   "mau": {
+    "shirtColor": "#1B2A4A",
+    "accentColor": "#8B1E2D",
+    "pantsColor": "#16223C",
+    "shoeColor": "#111111"
+   },
+   "phu_kien": [
+    "suit",
+    "tie"
+   ],
+   "scale": 1.1,
+   "face_mac_dinh": 35
+  },
+  {
+   "id": "nam_07",
+   "ten": "Ông bố",
+   "tuoi": 42,
+   "nhom": "nam",
+   "toc": {
+    "kieu": "salt_pepper",
+    "mau": "#4A4A4F"
+   },
+   "mau": {
+    "shirtColor": "#A8956A",
+    "accentColor": "#7C2D12",
+    "pantsColor": "#44403C",
+    "shoeColor": "#57341F"
+   },
+   "phu_kien": [
+    "jacket_open",
+    "plaid"
+   ],
+   "scale": 1.08,
+   "face_mac_dinh": 28
+  },
+  {
+   "id": "nam_08",
+   "ten": "Bảo vệ",
+   "tuoi": 38,
+   "nhom": "nam",
+   "toc": {
+    "kieu": "high_and_tight",
+    "mau": "#17171B"
+   },
+   "mau": {
+    "shirtColor": "#2F6FD6",
+    "accentColor": "#1E3A8A",
+    "pantsColor": "#1F2A44",
+    "shoeColor": "#111111"
+   },
+   "phu_kien": [
+    "collar",
+    "belt",
+    "epaulettes"
+   ],
+   "scale": 1.1,
+   "face_mac_dinh": 5
+  },
+  {
+   "id": "nam_09",
+   "ten": "Chú to con",
+   "tuoi": 45,
+   "nhom": "nam",
+   "toc": {
+    "kieu": "crew_cut",
+    "mau": "#26211E"
+   },
+   "mau": {
+    "shirtColor": "#9CA3AF",
+    "accentColor": "#3B5B85",
+    "pantsColor": "#374151",
+    "shoeColor": "#3F2A1D"
+   },
+   "phu_kien": [
+    "jacket_open",
+    "beard"
+   ],
+   "scale": 1.18,
+   "face_mac_dinh": 12
+  },
+  {
+   "id": "nam_10",
+   "ten": "Ông lão",
+   "tuoi": 68,
+   "nhom": "nam",
+   "toc": {
+    "kieu": "silver_elder",
+    "mau": "#D8D8DE"
+   },
+   "mau": {
+    "shirtColor": "#F5F5F4",
+    "accentColor": "#C8AD85",
+    "pantsColor": "#57534E",
+    "shoeColor": "#4B2E1E"
+   },
+   "phu_kien": [
+    "vest",
+    "collar",
+    "mustache"
+   ],
+   "scale": 1.02,
+   "face_mac_dinh": 28
+  },
+  {
+   "id": "nu_01",
+   "ten": "Bạn gái",
+   "tuoi": 15,
+   "nhom": "nu",
+   "toc": {
+    "kieu": "long_wavy",
+    "mau": "#7A4A2E"
+   },
+   "mau": {
+    "shirtColor": "#F6EBD3",
+    "accentColor": "#FB7E6B",
+    "pantsColor": "#1F2A4D",
+    "shoeColor": "#F9FAFB",
+    "soleColor": "#F9A8D4"
+   },
+   "phu_kien": [
+    "cardigan",
+    "skirt",
+    "flower_clip"
+   ],
+   "scale": 0.96,
+   "face_mac_dinh": 27
+  },
+  {
+   "id": "nu_02",
+   "ten": "Cá tính",
+   "tuoi": 15,
+   "nhom": "nu",
+   "toc": {
+    "kieu": "bob_curl",
+    "mau": "#141418"
+   },
+   "mau": {
+    "shirtColor": "#C4B5FD",
+    "accentColor": "#FBCFE8",
+    "pantsColor": "#6B7280",
+    "shoeColor": "#F9FAFB",
+    "soleColor": "#C4B5FD"
+   },
+   "phu_kien": [
+    "hoodie",
+    "wide_pants"
+   ],
+   "scale": 0.96,
+   "face_mac_dinh": 1
+  },
+  {
+   "id": "nu_03",
+   "ten": "Nữ sinh năng động",
+   "tuoi": 15,
+   "nhom": "nu",
+   "toc": {
+    "kieu": "high_ponytail",
+    "mau": "#A9713F"
+   },
+   "mau": {
+    "shirtColor": "#FAFAF9",
+    "accentColor": "#FDE68A",
+    "pantsColor": "#1F2A4D",
+    "shoeColor": "#F9FAFB"
+   },
+   "phu_kien": [
+    "vest",
+    "collar",
+    "skirt"
+   ],
+   "scale": 0.96,
+   "face_mac_dinh": 25
+  },
+  {
+   "id": "nu_04",
+   "ten": "Em gái nhỏ",
+   "tuoi": 9,
+   "nhom": "nu",
+   "toc": {
+    "kieu": "twin_braids",
+    "mau": "#4A2C1D"
+   },
+   "mau": {
+    "shirtColor": "#FAFAF9",
+    "accentColor": "#4F7CB5",
+    "pantsColor": "#4F7CB5",
+    "shoeColor": "#F472B6"
+   },
+   "phu_kien": [
+    "overalls"
+   ],
+   "scale": 0.76,
+   "face_mac_dinh": 33
+  },
+  {
+   "id": "nu_05",
+   "ten": "Dịu dàng",
+   "tuoi": 16,
+   "nhom": "nu",
+   "toc": {
+    "kieu": "long_straight",
+    "mau": "#151519"
+   },
+   "mau": {
+    "shirtColor": "#FDF2F8",
+    "accentColor": "#93C5FD",
+    "pantsColor": "#93C5FD",
+    "shoeColor": "#F9FAFB"
+   },
+   "phu_kien": [
+    "peter_pan",
+    "long_skirt",
+    "headband"
+   ],
+   "scale": 0.97,
+   "face_mac_dinh": 28
+  },
+  {
+   "id": "nu_06",
+   "ten": "Tiểu thư",
+   "tuoi": 22,
+   "nhom": "nu",
+   "toc": {
+    "kieu": "big_curls",
+    "mau": "#B07A47"
+   },
+   "mau": {
+    "shirtColor": "#F9A8D4",
+    "accentColor": "#FAFAF9",
+    "pantsColor": "#3F3F46",
+    "shoeColor": "#111111"
+   },
+   "phu_kien": [
+    "blazer",
+    "skirt",
+    "pearl_clip"
+   ],
+   "scale": 1.02,
+   "face_mac_dinh": 35
+  },
+  {
+   "id": "nu_07",
+   "ten": "Cô chủ tiệm",
+   "tuoi": 24,
+   "nhom": "nu",
+   "toc": {
+    "kieu": "half_up",
+    "mau": "#5A3322"
+   },
+   "mau": {
+    "shirtColor": "#FAFAF9",
+    "accentColor": "#A8BFA0",
+    "pantsColor": "#8C7A66",
+    "shoeColor": "#F9FAFB"
+   },
+   "phu_kien": [
+    "apron"
+   ],
+   "scale": 1.02,
+   "face_mac_dinh": 27
+  },
+  {
+   "id": "nu_08",
+   "ten": "Cô giáo",
+   "tuoi": 28,
+   "nhom": "nu",
+   "toc": {
+    "kieu": "low_bun",
+    "mau": "#3A241A"
+   },
+   "mau": {
+    "shirtColor": "#FDF6E3",
+    "accentColor": "#D6C7A8",
+    "pantsColor": "#2F3440",
+    "shoeColor": "#111111"
+   },
+   "phu_kien": [
+    "collar",
+    "glasses_thin"
+   ],
+   "scale": 1.04,
+   "face_mac_dinh": 25
+  },
+  {
+   "id": "nu_09",
+   "ten": "Người mẹ",
+   "tuoi": 40,
+   "nhom": "nu",
+   "toc": {
+    "kieu": "c_curl_shoulder",
+    "mau": "#4B2E22"
+   },
+   "mau": {
+    "shirtColor": "#D98E73",
+    "accentColor": "#F3E9CF",
+    "pantsColor": "#4B5563",
+    "shoeColor": "#7C4A32"
+   },
+   "phu_kien": [
+    "cardigan",
+    "apron"
+   ],
+   "scale": 1.02,
+   "face_mac_dinh": 28
+  },
+  {
+   "id": "nu_10",
+   "ten": "Bà ngoại",
+   "tuoi": 65,
+   "nhom": "nu",
+   "toc": {
+    "kieu": "grandma_bun",
+    "mau": "#D9D9E0"
+   },
+   "mau": {
+    "shirtColor": "#BFD8C9",
+    "accentColor": "#F5F5F4",
+    "pantsColor": "#6B5B73",
+    "shoeColor": "#57341F"
+   },
+   "phu_kien": [
+    "round_neck",
+    "long_skirt"
+   ],
+   "scale": 0.94,
+   "face_mac_dinh": 28
+  }
+ ]
+}

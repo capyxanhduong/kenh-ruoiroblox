@@ -1,0 +1,12 @@
+tools/rojo.exe
+tools/*.zip
+*.mp4
+*.wav
+*.mp3
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+*.rbxlx.lock
+__pycache__/
+.DS_Store
+tmp/
