@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 from typing import Dict, Tuple
 
-from bieu_cam_gneef import TAT_CA_BIEU_CAM, ensure_face, sinh_tat_ca_mat
+from bieu_cam_gneef import ensure_face, sinh_tat_ca_mat, ten_chuan
 from vai_gneef import GENERATORS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -556,7 +556,7 @@ def kiem_tra_dan_nhan_vat() -> dict:
         assert c["vat_lieu"]["ao"] in GENERATORS, f"Vật liệu áo không hợp lệ: {c['vat_lieu']['ao']}"
         assert c["vat_lieu"]["quan"] in GENERATORS, f"Vật liệu quần không hợp lệ: {c['vat_lieu']['quan']}"
         assert c.get("tay_ao") in ("dai", "ngan"), f"tay_ao không hợp lệ ở {c['id']}: {c.get('tay_ao')}"
-        assert c["bieu_cam_mac_dinh"] in TAT_CA_BIEU_CAM, f"Biểu cảm không hợp lệ: {c['bieu_cam_mac_dinh']}"
+        ten_chuan(c["bieu_cam_mac_dinh"])
         assert "shoeColor" in c["mau"], f"Thiếu shoeColor ở {c['id']}"
     faces = sinh_tat_ca_mat(force=False)
     return {"so_nhan_vat": len(chars), "so_toc_nu": len(nu_hairs), "so_bieu_cam": len(faces)}

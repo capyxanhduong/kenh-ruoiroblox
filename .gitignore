@@ -33,3 +33,6 @@ __pycache__/
 *.pyo
 .DS_Store
 Thumbs.db
+
+# Anh PBR CC0 (chep tu kho noi bo)
+assets/pbr_polyhaven/*.jpg

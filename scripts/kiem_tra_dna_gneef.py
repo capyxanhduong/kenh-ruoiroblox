@@ -2,7 +2,7 @@
 
 Kiểm tra PASS 100% đủ 5 mục:
 (1) `assets/refs/` đã bị xóa sạch, 0 từ khóa DNA cũ trong toàn bộ repo.
-(2) `vai_gneef.py` sinh đủ 13 bộ texture và `bieu_cam_gneef.py` sinh đủ 11 mặt 1024x1024 không lỗi.
+(2) `vai_gneef.py` sinh đủ 13 bộ texture và `bieu_cam_gneef.py` sinh đủ 10 mặt 1024x1024 không lỗi.
 (3) `cast_index.json` hợp lệ 21/21 nhân vật (`ruoi` + `nam_01..10` + `nu_01..10`).
 (4) `py_compile` pass 100% mọi file `scripts/*.py`.
 (5) Chạy thử headless Blender 5.3 (`blender -b`) dựng `ruoi` + `tao_san_vuon_ngoai_o()` +
@@ -89,7 +89,7 @@ def muc_2_kiem_tra_13_textures_va_11_mat() -> None:
             assert im_b.size == (1024, 1024), f"{kind} bump sai kích thước: {im_b.size}"
 
     faces = sinh_tat_ca_mat(force=True)
-    assert len(faces) == 11, f"Cần đủ 11 texture mặt, hiện có {len(faces)}"
+    assert len(faces) == 10, f"Cần đủ 10 texture mặt, hiện có {len(faces)}"
     for name, fp in faces.items():
         with Image.open(fp) as im_f:
             assert im_f.size == (1024, 1024), f"Mặt {name} sai kích thước: {im_f.size}"
@@ -104,7 +104,7 @@ def muc_3_kiem_tra_21_nhan_vat() -> None:
     assert ids == expected_ids, f"Danh sách ID sai lệch: {ids}"
     assert res["so_nhan_vat"] == 21
     assert res["so_toc_nu"] == 10
-    assert res["so_bieu_cam"] == len(TAT_CA_BIEU_CAM) == 11
+    assert res["so_bieu_cam"] == len(TAT_CA_BIEU_CAM) == 10
     print(f"[PASS 3/5] cast_index.json hop le 21/21 nhan vat (ruoi + nam_01..10 + nu_01..10, 10 kieu toc nu, {len(GENERATORS)} loai vai, 11 bieu cam).")
 
 

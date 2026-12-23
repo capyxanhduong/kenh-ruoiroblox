@@ -1,0 +1,19 @@
+{
+ "hessian_230": {
+  "met": [
+   0.269,
+   0.267
+  ],
+  "tac_gia": [
+   "colormass",
+   "Rico Cilliers"
+  ],
+  "map": {
+   "mau": "hessian_230_mau.jpg",
+   "nor": "hessian_230_nor.jpg",
+   "nham": "hessian_230_nham.jpg",
+   "ao": "hessian_230_ao.jpg",
+   "cao": "hessian_230_cao.jpg"
+  }
+ }
+}
