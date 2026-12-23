@@ -2,13 +2,14 @@
  "chuan_dna": "@Gneef",
  "ty_le_r6_blocky": {
   "stud_m": 0.35,
+  "ty_le_chan_than_dau": "40% : 40% : 20%",
   "chieu_cao_chuan_studs": 5.0,
   "chieu_cao_chuan_m": 1.75,
   "chieu_cao_tre_nho_m": 1.15,
-  "dau_studs": {"rong": 1.15, "cao": 1.2},
-  "than_studs": {"rong_nam": 2.0, "rong_nu": 1.8, "cao": 2.0, "day": 1.0, "bevel_m": 0.04},
-  "tay_studs": {"rong": 1.0, "cao": 2.0, "day": 1.0},
-  "chan_studs": {"rong": 1.0, "cao": 2.0, "day": 1.0}
+  "dau_studs": {"rong": 1.15, "cao": 1.02},
+  "than_studs": {"rong": 2.0, "cao": 2.0, "day": 1.0, "bevel_m": 0.016},
+  "tay_studs": {"rong": 1.0, "cao": 2.0, "day": 1.0, "short_sleeve_pct": 0.42, "long_sleeve_pct": 0.78},
+  "chan_studs": {"rong": 1.0, "cao": 2.0, "day": 1.0, "giay_pct": 0.14}
  },
  "da": "#FFE0B2",
  "so_nhan_vat": 21,
@@ -43,6 +44,7 @@
    "tuoi": 15,
    "nhom": "chinh",
    "toc": { "kieu": "messy_ahoge", "mau": "#1C1C20" },
+   "tay_ao": "long_sleeve",
    "vat_lieu": { "ao": "ribbed_knit", "quan": "striped_track" },
    "mau": {
     "shirtColor": "#FACC15",
@@ -61,6 +63,7 @@
    "tuoi": 15,
    "nhom": "nam",
    "toc": { "kieu": "fluffy_brown", "mau": "#6B3E26" },
+   "tay_ao": "long_sleeve",
    "vat_lieu": { "ao": "ribbed_knit", "quan": "jeans" },
    "mau": {
     "shirtColor": "#4D6B45",
@@ -78,6 +81,7 @@
    "tuoi": 15,
    "nhom": "nam",
    "toc": { "kieu": "side_part", "mau": "#17171B" },
+   "tay_ao": "long_sleeve",
    "vat_lieu": { "ao": "ribbed_knit", "quan": "jeans" },
    "mau": {
     "shirtColor": "#1E3A5F",
@@ -95,6 +99,7 @@
    "tuoi": 16,
    "nhom": "nam",
    "toc": { "kieu": "spiky", "mau": "#1F1A17" },
+   "tay_ao": "short_sleeve",
    "vat_lieu": { "ao": "striped_track", "quan": "striped_track" },
    "mau": {
     "shirtColor": "#DC2626",
@@ -112,6 +117,7 @@
    "tuoi": 22,
    "nhom": "nam",
    "toc": { "kieu": "short_brown", "mau": "#3B2417" },
+   "tay_ao": "short_sleeve",
    "vat_lieu": { "ao": "striped_track", "quan": "jeans" },
    "mau": {
     "shirtColor": "#F97316",
@@ -129,6 +135,7 @@
    "tuoi": 35,
    "nhom": "nam",
    "toc": { "kieu": "neat_combed", "mau": "#2E1F16" },
+   "tay_ao": "short_sleeve",
    "vat_lieu": { "ao": "plaid", "quan": "jeans" },
    "mau": {
     "shirtColor": "#BFE0F5",
@@ -146,6 +153,7 @@
    "tuoi": 25,
    "nhom": "nam",
    "toc": { "kieu": "slick_back", "mau": "#111A2E" },
+   "tay_ao": "long_sleeve",
    "vat_lieu": { "ao": "ribbed_knit", "quan": "jeans" },
    "mau": {
     "shirtColor": "#1B2A4A",
@@ -163,6 +171,7 @@
    "tuoi": 42,
    "nhom": "nam",
    "toc": { "kieu": "salt_pepper", "mau": "#4A4A4F" },
+   "tay_ao": "long_sleeve",
    "vat_lieu": { "ao": "plaid", "quan": "jeans" },
    "mau": {
     "shirtColor": "#A8956A",
@@ -180,6 +189,7 @@
    "tuoi": 38,
    "nhom": "nam",
    "toc": { "kieu": "high_and_tight", "mau": "#17171B" },
+   "tay_ao": "short_sleeve",
    "vat_lieu": { "ao": "plaid", "quan": "striped_track" },
    "mau": {
     "shirtColor": "#2F6FD6",
@@ -197,6 +207,7 @@
    "tuoi": 45,
    "nhom": "nam",
    "toc": { "kieu": "crew_cut", "mau": "#26211E" },
+   "tay_ao": "long_sleeve",
    "vat_lieu": { "ao": "plaid", "quan": "jeans" },
    "mau": {
     "shirtColor": "#9CA3AF",
@@ -214,6 +225,7 @@
    "tuoi": 68,
    "nhom": "nam",
    "toc": { "kieu": "silver_elder", "mau": "#D8D8DE" },
+   "tay_ao": "long_sleeve",
    "vat_lieu": { "ao": "ribbed_knit", "quan": "jeans" },
    "mau": {
     "shirtColor": "#F5F5F4",
@@ -231,6 +243,7 @@
    "tuoi": 15,
    "nhom": "nu",
    "toc": { "kieu": "long_wavy", "mau": "#7A4A2E" },
+   "tay_ao": "long_sleeve",
    "vat_lieu": { "ao": "ribbed_knit", "quan": "floral" },
    "mau": {
     "shirtColor": "#F6EBD3",
@@ -249,6 +262,7 @@
    "tuoi": 15,
    "nhom": "nu",
    "toc": { "kieu": "bob_curl", "mau": "#141418" },
+   "tay_ao": "long_sleeve",
    "vat_lieu": { "ao": "ribbed_knit", "quan": "striped_track" },
    "mau": {
     "shirtColor": "#C4B5FD",
@@ -267,6 +281,7 @@
    "tuoi": 15,
    "nhom": "nu",
    "toc": { "kieu": "high_ponytail", "mau": "#A9713F" },
+   "tay_ao": "short_sleeve",
    "vat_lieu": { "ao": "ribbed_knit", "quan": "plaid" },
    "mau": {
     "shirtColor": "#FAFAF9",
@@ -284,6 +299,7 @@
    "tuoi": 9,
    "nhom": "nu",
    "toc": { "kieu": "twin_braids", "mau": "#4A2C1D" },
+   "tay_ao": "short_sleeve",
    "vat_lieu": { "ao": "floral", "quan": "jeans" },
    "mau": {
     "shirtColor": "#FAFAF9",
@@ -301,6 +317,7 @@
    "tuoi": 16,
    "nhom": "nu",
    "toc": { "kieu": "long_straight", "mau": "#151519" },
+   "tay_ao": "short_sleeve",
    "vat_lieu": { "ao": "floral", "quan": "floral" },
    "mau": {
     "shirtColor": "#FDF2F8",
@@ -318,6 +335,7 @@
    "tuoi": 22,
    "nhom": "nu",
    "toc": { "kieu": "big_curls", "mau": "#B07A47" },
+   "tay_ao": "long_sleeve",
    "vat_lieu": { "ao": "ribbed_knit", "quan": "plaid" },
    "mau": {
     "shirtColor": "#F9A8D4",
@@ -335,6 +353,7 @@
    "tuoi": 24,
    "nhom": "nu",
    "toc": { "kieu": "half_up", "mau": "#5A3322" },
+   "tay_ao": "short_sleeve",
    "vat_lieu": { "ao": "floral", "quan": "jeans" },
    "mau": {
     "shirtColor": "#FAFAF9",
@@ -352,6 +371,7 @@
    "tuoi": 28,
    "nhom": "nu",
    "toc": { "kieu": "low_bun", "mau": "#3A241A" },
+   "tay_ao": "long_sleeve",
    "vat_lieu": { "ao": "ribbed_knit", "quan": "jeans" },
    "mau": {
     "shirtColor": "#FDF6E3",
@@ -369,6 +389,7 @@
    "tuoi": 40,
    "nhom": "nu",
    "toc": { "kieu": "c_curl_shoulder", "mau": "#4B2E22" },
+   "tay_ao": "long_sleeve",
    "vat_lieu": { "ao": "ribbed_knit", "quan": "floral" },
    "mau": {
     "shirtColor": "#D98E73",
@@ -386,6 +407,7 @@
    "tuoi": 65,
    "nhom": "nu",
    "toc": { "kieu": "grandma_bun", "mau": "#D9D9E0" },
+   "tay_ao": "long_sleeve",
    "vat_lieu": { "ao": "floral", "quan": "ribbed_knit" },
    "mau": {
     "shirtColor": "#BFD8C9",

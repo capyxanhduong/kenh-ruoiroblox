@@ -21,11 +21,11 @@ Làm việc với chủ kênh bằng **tiếng Việt**. Đây là bộ luật d
 
 3. **Tỷ lệ nhân vật chuẩn Roblox R6 Blocky (`scripts/nhan_vat_gneef.py`)**
    - **Chuẩn Roblox R6 Blocky cổ điển** (TUYỆT ĐỐI KHÔNG dựng người cao gầy R15, KHÔNG chibi đầu quá khổ, KHÔNG tay chân uốn dẻo kiểu mì sợi).
-   - **Quy ước đơn vị:** `1 stud = 0.35m` (tổng chiều cao thiếu niên/người lớn = `5.0 studs = 1.75m`; trẻ nhỏ = `~1.15m`):
-     - **Đầu (Head):** hình trụ tròn Roblox (cao `1.2 studs`, rộng `1.15 studs`, bo tròn cạnh trên/dưới), đặt sát vai gần như không lộ cổ gầy.
-     - **Thân (Torso):** khối hộp `2.0w × 2.0h × 1.0d studs`, bevel cạnh nhẹ `0.04m` (nữ có thể bóp eo nhẹ `1.8w` nhưng vẫn giữ dáng khối vuông Roblox).
-     - **Tay (Arms):** mỗi bên `1.0w × 2.0h × 1.0d studs`, áp sát thân (không hở khe vai rộng), khớp vai xoay gọn; chỉ cho phép gập khuỷu nhẹ khi cầm đạo cụ trước ngực.
-     - **Chân (Legs):** mỗi bên `1.0w × 2.0h × 1.0d studs`, đặt sát nhau, bước đi dứt khoát kiểu Roblox.
+   - **Quy ước đơn vị:** `1 stud = 0.35m` (tỷ lệ **40% chân : 40% thân : 20% đầu**; tổng chiều cao thiếu niên/người lớn = `5.0 studs = 1.75m`; trẻ nhỏ = `~1.15m`):
+     - **Đầu (Head):** hình trụ tròn lùn bầu Roblox (`cao 1.02 studs`, `rộng 1.15 studs`, bo tròn cạnh trên/dưới), hạ `head_pivot` xuống `LIMB_H + TORSO_H + HEAD_H * 0.46` đặt sát vai không lộ cổ gầy.
+     - **Thân (Torso):** khối hộp `2.0w × 2.0h × 1.0d studs` cho cả nam & nữ, `BEVEL_M = 0.016m` sắc nét kiểu khối Roblox.
+     - **Tay (Arms):** mỗi bên `1.0w × 2.0h × 1.0d studs`, áp sát thân, chia 2 vật liệu: `short_sleeve` (`42%` áo / `58%` da `#FFE0B2`) và `long_sleeve` (`78%` áo / `22%` bàn tay da `#FFE0B2`).
+     - **Chân (Legs):** mỗi bên `1.0w × 2.0h × 1.0d studs`, đặt sát nhau, `86%` trên quần vải + `14%` dưới giày & viền đế mỏng (`shoeColor`/`soleColor`).
      - **Tóc & phụ kiện:** khối tóc dày gọn ôm sát đỉnh và hai bên đầu, giữ nguyên 10 kiểu tóc nữ nhiều lớp, KHÔNG bay lơ lửng trên đầu, KHÔNG che khuất mắt/lông mày.
 
 4. **Hệ biểu cảm 9 mặt & diễn xuất tiết chế thật (`scripts/bieu_cam_gneef.py` + `assets/faces_gneef/`)**
@@ -44,9 +44,9 @@ Làm việc với chủ kênh bằng **tiếng Việt**. Đây là bộ luật d
    - **CẤM TUYỆT ĐỐI** quờ quạng lố bịch và hiệu ứng comic 2D bay lơ lửng (giọt mồ hôi xanh, đám mây, dấu chấm hỏi, gân đỏ).
 
 5. **Chuẩn thế giới, kiến trúc & khung hình 9:16 chặt (`scripts/the_gioi_gneef.py`)**
-   - **Kiến trúc phố ngoại ô Roblox tươi sáng, gọn gàng, sạch sẽ** (KHÔNG cũ bẩn siêu thực, KHÔNG nhựa trơn trống rỗng): nhà khối vuông mái dốc màu pastel/tươi tương phản mạnh (xanh teal, vàng kem, đỏ gạch, xanh dương nhạt) bắt buộc có khung cửa sổ, phào chỉ và hàng rào **TRẮNG dày nổi bật**.
-   - **Luật khép kín chân trời (Zero Void):** mọi cảnh ngoài trời đều có lớp cây thông/cây khối Roblox + mái nhà xa bao quanh **360°** dưới nền trời xanh tươi có mây khối trắng mềm — góc máy KHÔNG BAO GIỜ được lộ nền trống.
-   - **Chuẩn nội thất gọn:** phòng chữ nhật nhỏ đối xứng, tương phản 2 màu mạnh (tường xanh teal + phào trắng + sàn gỗ ấm hoặc thảm đỏ), tối đa 3–5 đạo cụ chính dễ nhận diện, hỗ trợ tắt trần để quay góc `top_down` cắt mái.
+   - **Kiến trúc phố ngoại ô Roblox tươi sáng, gọn gàng, sạch sẽ:** nhà dùng `house_siding` + `roof_shingles`, chiều cao tầng/trần **`3.8m`**, cửa ra vào chuẩn vai R6 **`1.55m × 2.55m`** (phào trắng dày `0.20m` + nẹp đồng vàng), mọi cửa sổ có khung trắng dày + thanh chia chữ thập **`+`** (4 ô kính), đường phố `tao_duong_pho_gneef()` (lòng đường `8.5m` vạch vàng đứt + 2 vỉa hè `2.3m` có khe chia ô & bó vỉa `0.14m`).
+   - **Luật khép kín chân trời (Zero Void):** vòng cây thông nền cao **`6.5–9.0m`** + mái nhà xa bao quanh **360°** dưới nền trời xanh tươi có mây khối trắng mềm — góc máy KHÔNG BAO GIỜ được lộ nền trống.
+   - **Chuẩn nội thất gọn:** hành lang/phòng đối xứng rộng **`3.5m`**, trần **`3.8m`**, thảm đỏ giữa rộng **`1.6m`**, tương phản 2 màu mạnh (tường xanh teal + phào trắng + sàn gỗ ấm), tối đa 3–5 đạo cụ chính, hỗ trợ tắt trần để quay góc `top_down` cắt mái.
    - **Tỷ lệ đạo cụ (Oversized Readability):** mọi vật phẩm quan trọng (hạt giống, đèn bàn, biển giá, cây đột biến) phóng to hơn thực tế **15–25%** với đường nét dày, đọc rõ ngay trong **0.5 giây** trên màn hình điện thoại.
    - **Khung hình dọc 9:16 chặt:** đầu + ngực chiếm **70–85% chiều cao khung** ở cảnh thoại/cảm xúc.
    - **Không khí thế giới:** trong trẻo, bão hòa màu cao, bóng đổ tiếp xúc mềm dưới chân; cảnh đêm/bão băng vẫn sáng trong nhờ ánh sáng phản chiếu xanh băng + fill sáng mặt nhân vật.

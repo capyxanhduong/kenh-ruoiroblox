@@ -87,14 +87,16 @@ import bpy
 from anh_sang_gneef import ban_ngay_gneef
 from camera_gneef import dat_camera_gneef
 from nhan_vat_gneef import tao_nhan_vat_gneef
-from the_gioi_gneef import tao_san_vuon_ngoai_o
+from the_gioi_gneef import tao_duong_pho_gneef, tao_san_vuon_ngoai_o
 
 # Xóa scene mặc định
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)
 
 tao_san_vuon_ngoai_o(size=18.0)
+tao_duong_pho_gneef(length=36.0, loc=(0.0, -14.0, 0.0))
 ruoi = tao_nhan_vat_gneef("ruoi", location=(0.0, 0.0, 0.0))
+nam03 = tao_nhan_vat_gneef("nam_03", location=(1.4, 0.0, 0.0))
 light_info = ban_ngay_gneef()
 cam = dat_camera_gneef("close_75", subject_pos=(0.0, 0.0, 0.0), gan_fill=True, light_preset="ban_ngay_gneef")
 

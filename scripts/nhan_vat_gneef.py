@@ -28,15 +28,21 @@ ROOT = Path(__file__).resolve().parents[1]
 CAST_INDEX_PATH = ROOT / "cast_library" / "cast_index.json"
 
 STUD = 0.35
-HEAD_H = 1.20 * STUD       # 0.42m
+HEAD_H = 1.02 * STUD       # 0.357m (đầu lùn bầu tròn chuẩn đo từ @Gneef: 40% chân : 40% thân : 20% đầu)
 HEAD_W = 1.15 * STUD       # 0.4025m
 HEAD_R = HEAD_W / 2.0
+TORSO_W = 2.0 * STUD       # 0.70m (thân nam & nữ đều 2.0 studs)
 TORSO_H = 2.0 * STUD       # 0.70m
 TORSO_D = 1.0 * STUD       # 0.35m
 LIMB_W = 1.0 * STUD        # 0.35m
 LIMB_H = 2.0 * STUD        # 0.70m
 LIMB_D = 1.0 * STUD        # 0.35m
-BEVEL_M = 0.04
+BEVEL_M = 0.016            # Cạnh hộp Roblox sắc nét, không bo dày kiểu cục xà phòng
+
+SLEEVE_RATIOS = {
+    "short_sleeve": 0.42,  # 42% trên vải áo, 58% dưới da #FFE0B2
+    "long_sleeve": 0.78,   # 78% trên vải áo, 22% dưới bàn tay da #FFE0B2
+}
 
 
 def tai_cast_index() -> dict:
@@ -492,8 +498,7 @@ def tao_nhan_vat_gneef(
     root.rotation_euler = (0.0, 0.0, rot_z)
     col.objects.link(root)
 
-    is_female = info["nhom"] == "nu"
-    torso_w = (1.8 if is_female else 2.0) * STUD
+    torso_w = TORSO_W
 
     skin_mat = _mat_don_sach("Gneef_Skin", skin_hex, roughness=0.65)
     hair_mat = _mat_don_sach(f"Gneef_Hair_{char_id}", info["toc"]["mau"], roughness=0.58)
@@ -505,10 +510,10 @@ def tao_nhan_vat_gneef(
     shoe_mat = _mat_don_sach(f"Gneef_Shoe_{shoe_hex}", shoe_hex, roughness=0.55)
     sole_mat = _mat_don_sach(f"Gneef_Sole_{sole_hex}", sole_hex, roughness=0.72)
 
-    # 1. Chân (80% trên quần vải + 20% dưới giày & đế, trục xoay tại hông Z = 2.0*STUD)
-    pants_h = LIMB_H * 0.80
-    shoe_h = LIMB_H * 0.14
-    sole_h = LIMB_H * 0.06
+    # 1. Chân (86% trên quần vải + 14% dưới giày & viền đế mỏng, trục xoay tại hông Z = 2.0*STUD)
+    pants_h = LIMB_H * 0.86
+    shoe_h = LIMB_H * 0.10
+    sole_h = LIMB_H * 0.04
     legs = {}
     for side, sx in (("L", -0.5 * STUD), ("R", 0.5 * STUD)):
         hip = bpy.data.objects.new(f"{prefix}_Hip_{side}", None)
@@ -521,27 +526,29 @@ def tao_nhan_vat_gneef(
         leg.parent = hip
 
         shoe_z = -pants_h - shoe_h / 2.0
-        shoe = _add_beveled_box(f"{prefix}_Shoe_{side}", (LIMB_W * 0.99, LIMB_D * 1.06, shoe_h), (0.0, -0.01, shoe_z), col, bevel=0.025)
+        shoe = _add_beveled_box(f"{prefix}_Shoe_{side}", (LIMB_W * 0.99, LIMB_D * 1.05, shoe_h), (0.0, -0.008, shoe_z), col, bevel=0.012)
         shoe.data.materials.append(shoe_mat)
         shoe.parent = hip
 
         sole_z = -pants_h - shoe_h - sole_h / 2.0
-        sole = _add_beveled_box(f"{prefix}_Sole_{side}", (LIMB_W * 1.01, LIMB_D * 1.08, sole_h), (0.0, -0.01, sole_z), col, bevel=0.012)
+        sole = _add_beveled_box(f"{prefix}_Sole_{side}", (LIMB_W * 1.01, LIMB_D * 1.07, sole_h), (0.0, -0.008, sole_z), col, bevel=0.006)
         sole.data.materials.append(sole_mat)
         sole.parent = hip
 
         legs[side] = hip
 
-    # 2. Thân (Z = 2.0..4.0 studs)
+    # 2. Thân (nam & nữ đều 2.0w x 2.0h x 1.0d studs, bevel sắc nét 0.016m)
     torso = _add_beveled_box(f"{prefix}_Torso", (torso_w, TORSO_D, TORSO_H), (0.0, 0.0, LIMB_H + TORSO_H / 2.0), col)
     gan_vat_lieu_gneef(torso, vat_lieu["ao"], base_color=mau["shirtColor"], accent_color=mau["accentColor"], uv_scale=1.5)
     torso.parent = root
 
-    # 3. Tay (75% trên tay áo vải + 25% dưới bàn tay da #FFE0B2, áp sát thân)
-    sleeve_h = LIMB_H * 0.75
-    hand_h = LIMB_H * 0.25
+    # 3. Tay (chia 2 phần: short_sleeve 42%/58% hoặc long_sleeve 78%/22%)
+    sleeve_type = info.get("tay_ao", "long_sleeve")
+    sleeve_ratio = SLEEVE_RATIOS.get(sleeve_type, 0.78)
+    sleeve_h = LIMB_H * sleeve_ratio
+    hand_h = LIMB_H * (1.0 - sleeve_ratio)
     arms = {}
-    arm_x = torso_w / 2.0 + LIMB_W / 2.0 - 0.01
+    arm_x = torso_w / 2.0 + LIMB_W / 2.0 - 0.008
     for side, sx in (("L", -arm_x), ("R", arm_x)):
         shoulder = bpy.data.objects.new(f"{prefix}_Shoulder_{side}", None)
         shoulder.location = (sx, 0.0, LIMB_H + TORSO_H - 0.15 * STUD)
@@ -554,15 +561,15 @@ def tao_nhan_vat_gneef(
         sleeve.parent = shoulder
 
         hand_z = 0.15 * STUD - sleeve_h - hand_h / 2.0
-        hand = _add_beveled_box(f"{prefix}_Hand_{side}", (LIMB_W * 0.96, LIMB_D * 0.96, hand_h), (0.0, 0.0, hand_z), col, bevel=0.03)
+        hand = _add_beveled_box(f"{prefix}_Hand_{side}", (LIMB_W * 0.98, LIMB_D * 0.98, hand_h), (0.0, 0.0, hand_z), col, bevel=BEVEL_M)
         hand.data.materials.append(skin_mat)
         hand.parent = shoulder
 
         arms[side] = shoulder
 
-    # 4. Đầu trụ tròn Roblox đặt sát vai
+    # 4. Đầu trụ tròn lùn bầu đặt sát vai (tỷ lệ 40% chân : 40% thân : 20% đầu)
     head_pivot = bpy.data.objects.new(f"{prefix}_HeadPivot", None)
-    head_pivot.location = (0.0, 0.0, LIMB_H + TORSO_H + HEAD_H * 0.40)
+    head_pivot.location = (0.0, 0.0, LIMB_H + TORSO_H + HEAD_H * 0.46)
     col.objects.link(head_pivot)
     head_pivot.parent = root
 

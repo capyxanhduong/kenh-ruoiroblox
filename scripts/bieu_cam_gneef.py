@@ -1,17 +1,10 @@
-"""Hệ biểu cảm 2D chuẩn DNA @Gneef (1024x1024 RGBA sắc nét, roughness 0.35, tương thích Blender 5.3 EEVEE).
+"""Hệ biểu cảm 2D đo thực tế từ video @Gneef (1024x1024 RGBA sắc nét, roughness 0.35, Blender 5.3 EEVEE).
 
-Gồm đúng 9 biểu cảm tự sinh bằng Pillow vào `assets/faces_gneef/`:
-- 8 biểu cảm sạch dùng cho 95% thời lượng (mắt/mày/miệng phóng to +25% đọc rõ trên điện thoại):
-    1. binh_thuong  (mắt oval đen to rõ, mày thư giãn, miệng cười nhẹ/ngang)
-    2. vui_tuoi     (miệng chữ D tươi, mày nâng nhẹ)
-    3. ngac_nhien   (miệng chữ O nhỏ gọn, mày nhướng cao)
-    4. lo_lang      (mắt hơi mở to + đầu mày nhíu lên + miệng gợn căng ngang)
-    5. buon_ba      (mày cụp sâu + miệng cong xuống rõ)
-    6. tuc_gian     (mày chữ V sắc, miệng mím chặt)
-    7. nghi_ngo     (1 mày nhướng, 1 mày ngang, miệng lệch nhẹ)
-    8. hao_hung     (mắt sáng to, miệng cười mở)
-- Đúng 1 biểu cảm đỉnh điểm (tối đa 1 lần / 0.5s mỗi tập tại cú twist):
-    9. soc_cuc_dai  (mắt trợn trắng anime + miệng há to)
+Thông số tỷ lệ mặt chuẩn @Gneef:
+- Gom 2 mắt gần nhau hơn (`lx = 0.38 * S`, `rx = 0.62 * S`), miệng sát mắt (`my = 0.61 * S`), nét mặt to rõ +25%.
+- Mắt thường (`binh_thuong`, `buon_ba`, `tuc_gian`, `nghi_ngo`): mắt oval đen đặc cổ điển (không chấm trắng to).
+- `lo_lang`: mắt hoảng sợ @Gneef (tròng trắng to viền đen + đồng tử nhỏ + miệng bán nguyệt úp ngược lộ răng trắng).
+- `soc_cuc_dai`: frame cao trào @Gneef (mắt trợn trắng to ~50% ngang mặt + nét nhăn dưới mắt + miệng há cực đại lộ cả 2 hàm răng & lưỡi).
 
 TUYỆT ĐỐI KHÔNG vẽ hiệu ứng comic bay lơ lửng (giọt mồ hôi xanh, đám mây, dấu chấm hỏi, gân đỏ).
 
@@ -48,24 +41,24 @@ MOUTH_DARK = (58, 26, 30, 255)
 TONGUE = (232, 108, 122, 255)
 
 
-def _draw_oval_eye(draw, cx: int, cy: int, rx: int, ry: int, sparkle: bool = True, big_shine: bool = False) -> None:
-    """Mắt oval đen to rõ kiểu @Gneef (+25% kích thước cho màn hình điện thoại)."""
+def _draw_oval_eye(draw, cx: int, cy: int, rx: int, ry: int, sparkle: bool = False, big_shine: bool = False) -> None:
+    """Mắt oval đen to rõ kiểu @Gneef (mặc định đen đặc cổ điển không chấm trắng to)."""
     draw.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=INK)
     if sparkle:
-        sr = int(rx * (0.35 if big_shine else 0.27))
-        sx = cx - int(rx * 0.27)
-        sy = cy - int(ry * 0.33)
+        sr = int(rx * (0.30 if big_shine else 0.22))
+        sx = cx - int(rx * 0.26)
+        sy = cy - int(ry * 0.32)
         draw.ellipse([sx - sr, sy - sr, sx + sr, sy + sr], fill=WHITE)
         if big_shine:
-            sr2 = int(rx * 0.17)
+            sr2 = int(rx * 0.14)
             draw.ellipse([
-                cx + int(rx * 0.19) - sr2, cy + int(ry * 0.24) - sr2,
-                cx + int(rx * 0.19) + sr2, cy + int(ry * 0.24) + sr2,
+                cx + int(rx * 0.18) - sr2, cy + int(ry * 0.24) - sr2,
+                cx + int(rx * 0.18) + sr2, cy + int(ry * 0.24) + sr2,
             ], fill=WHITE)
 
 
-def _draw_brow(draw, p0: tuple[int, int], p1: tuple[int, int], width: int = 28) -> None:
-    """Lông mày mảnh gọn, bo tròn 2 đầu."""
+def _draw_brow(draw, p0: tuple[int, int], p1: tuple[int, int], width: int = 30) -> None:
+    """Lông mày gọn sắc nét, bo tròn 2 đầu."""
     draw.line([p0, p1], fill=INK, width=width)
     r = width // 2
     for px, py in (p0, p1):
@@ -80,99 +73,115 @@ def _render_face_image(name: str, size: int = FACE_SIZE):
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
 
-    # Tỷ lệ phóng to ~25% để mắt/mày/miệng cực kỳ rõ và dễ thương trên điện thoại 9:16
-    lx, rx = int(S * 0.31), int(S * 0.69)
-    ey = int(S * 0.46)
-    my = int(S * 0.72)
+    # Tỷ lệ đo thực tế từ video @Gneef: 2 mắt gom gần (0.38 / 0.62), miệng sát mắt (0.61), nét to +25%
+    lx, rx = int(S * 0.38), int(S * 0.62)
+    ey = int(S * 0.43)
+    my = int(S * 0.61)
     cx = S // 2
 
     if name == "binh_thuong":
-        _draw_oval_eye(d, lx, ey, 114, 160)
-        _draw_oval_eye(d, rx, ey, 114, 160)
-        _draw_brow(d, (lx - 110, ey - 224), (lx + 108, ey - 234), 30)
-        _draw_brow(d, (rx - 108, ey - 234), (rx + 110, ey - 224), 30)
-        d.arc([cx - 158, my - 88, cx + 158, my + 74], start=18, end=162, fill=INK, width=32)
+        # Mắt oval đen đặc cổ điển (không chấm trắng)
+        _draw_oval_eye(d, lx, ey, 98, 148, sparkle=False)
+        _draw_oval_eye(d, rx, ey, 98, 148, sparkle=False)
+        _draw_brow(d, (lx - 96, ey - 206), (lx + 92, ey - 216), 30)
+        _draw_brow(d, (rx - 92, ey - 216), (rx + 96, ey - 206), 30)
+        d.arc([cx - 156, my - 72, cx + 156, my + 84], start=16, end=164, fill=INK, width=34)
 
     elif name == "vui_tuoi":
-        _draw_oval_eye(d, lx, ey, 116, 164)
-        _draw_oval_eye(d, rx, ey, 116, 164)
-        _draw_brow(d, (lx - 112, ey - 252), (lx + 108, ey - 278), 30)
-        _draw_brow(d, (rx - 108, ey - 278), (rx + 112, ey - 252), 30)
-        box = [cx - 208, my - 92, cx + 208, my + 162]
+        _draw_oval_eye(d, lx, ey, 102, 152, sparkle=True, big_shine=False)
+        _draw_oval_eye(d, rx, ey, 102, 152, sparkle=True, big_shine=False)
+        _draw_brow(d, (lx - 98, ey - 232), (lx + 92, ey - 256), 30)
+        _draw_brow(d, (rx - 92, ey - 256), (rx + 98, ey - 232), 30)
+        box = [cx - 206, my - 80, cx + 206, my + 166]
         d.chord(box, start=0, end=180, fill=MOUTH_DARK, outline=INK, width=28)
-        d.chord([cx - 122, my + 20, cx + 122, my + 150], start=0, end=180, fill=TONGUE)
-        d.line([(cx - 202, my + 35), (cx + 202, my + 35)], fill=INK, width=30)
+        d.chord([cx - 120, my + 24, cx + 120, my + 154], start=0, end=180, fill=TONGUE)
+        d.line([(cx - 200, my + 43), (cx + 200, my + 43)], fill=INK, width=30)
 
     elif name == "ngac_nhien":
-        _draw_oval_eye(d, lx, ey, 122, 178)
-        _draw_oval_eye(d, rx, ey, 122, 178)
-        _draw_brow(d, (lx - 104, ey - 290), (lx + 104, ey - 310), 30)
-        _draw_brow(d, (rx - 104, ey - 310), (rx + 104, ey - 290), 30)
-        d.ellipse([cx - 84, my - 70, cx + 84, my + 116], fill=MOUTH_DARK, outline=INK, width=30)
+        _draw_oval_eye(d, lx, ey, 106, 160, sparkle=False)
+        _draw_oval_eye(d, rx, ey, 106, 160, sparkle=False)
+        _draw_brow(d, (lx - 94, ey - 266), (lx + 92, ey - 284), 30)
+        _draw_brow(d, (rx - 92, ey - 284), (rx + 94, ey - 266), 30)
+        d.ellipse([cx - 86, my - 64, cx + 86, my + 122], fill=MOUTH_DARK, outline=INK, width=30)
 
     elif name == "lo_lang":
-        # Tách rõ khỏi buon_ba: mắt hơi mở to hơn + đầu mày nhíu lên + miệng gợn căng ngang
-        _draw_oval_eye(d, lx, ey - 4, 124, 172, sparkle=True, big_shine=False)
-        _draw_oval_eye(d, rx, ey - 4, 124, 172, sparkle=True, big_shine=False)
-        _draw_brow(d, (lx - 116, ey - 222), (lx + 106, ey - 284), 30)
-        _draw_brow(d, (rx - 106, ey - 284), (rx + 116, ey - 222), 30)
-        # Miệng gợn sóng căng ngang (lo lắng, hồi hộp)
-        pts = [
-            (cx - 140, my + 18),
-            (cx - 70, my - 8),
-            (cx, my + 22),
-            (cx + 70, my - 8),
-            (cx + 140, my + 18),
-        ]
-        d.line(pts, fill=INK, width=32, joint="curve")
-        for px, py in (pts[0], pts[-1]):
-            d.ellipse([px - 16, py - 16, px + 16, py + 16], fill=INK)
+        # Đúng kiểu mắt hoảng sợ @Gneef: tròng trắng to viền đen + đồng tử nhỏ + miệng bán nguyệt úp ngược lộ răng trắng
+        for ex in (lx, rx):
+            d.ellipse([ex - 134, ey - 168, ex + 134, ey + 160], fill=WHITE, outline=INK, width=30)
+            d.ellipse([ex - 42, ey - 46, ex + 42, ey + 42], fill=INK)
+        _draw_brow(d, (lx - 118, ey - 210), (lx + 92, ey - 278), 30)
+        _draw_brow(d, (rx - 92, ey - 278), (rx + 118, ey - 210), 30)
+        # Miệng bán nguyệt úp ngược lộ hàm răng trắng
+        m_box = [cx - 204, my - 18, cx + 204, my + 236]
+        d.chord(m_box, start=180, end=360, fill=WHITE, outline=INK, width=30)
+        d.line([(cx - 200, my + 109), (cx + 200, my + 109)], fill=INK, width=28)
+        # Vạch chia răng nhẹ
+        for tx in (-90, 0, 90):
+            d.line([(cx + tx, my + 2), (cx + tx, my + 105)], fill=INK, width=10)
 
     elif name == "buon_ba":
-        # Tách rõ khỏi lo_lang: mắt hạ nhẹ + mày cụp sâu phía ngoài + miệng cong xuống rõ
-        _draw_oval_eye(d, lx, ey + 24, 102, 138)
-        _draw_oval_eye(d, rx, ey + 24, 102, 138)
-        _draw_brow(d, (lx - 122, ey - 148), (lx + 98, ey - 256), 30)
-        _draw_brow(d, (rx - 98, ey - 256), (rx + 122, ey - 148), 30)
-        d.arc([cx - 168, my - 12, cx + 168, my + 196], start=195, end=345, fill=INK, width=34)
+        # Mắt oval đen đặc cổ điển, mày cụp sâu, miệng cong xuống rõ
+        _draw_oval_eye(d, lx, ey + 20, 92, 134, sparkle=False)
+        _draw_oval_eye(d, rx, ey + 20, 92, 134, sparkle=False)
+        _draw_brow(d, (lx - 110, ey - 136), (lx + 88, ey - 242), 30)
+        _draw_brow(d, (rx - 88, ey - 242), (rx + 110, ey - 136), 30)
+        d.arc([cx - 168, my - 8, cx + 168, my + 196], start=195, end=345, fill=INK, width=34)
 
     elif name == "tuc_gian":
-        _draw_oval_eye(d, lx, ey + 8, 112, 148)
-        _draw_oval_eye(d, rx, ey + 8, 112, 148)
-        _draw_brow(d, (lx - 120, ey - 260), (lx + 116, ey - 164), 34)
-        _draw_brow(d, (rx - 116, ey - 164), (rx + 120, ey - 260), 34)
-        d.line([(cx - 150, my + 22), (cx + 150, my + 22)], fill=INK, width=34)
-        d.ellipse([cx - 167, my + 5, cx - 133, my + 39], fill=INK)
-        d.ellipse([cx + 133, my + 5, cx + 167, my + 39], fill=INK)
+        # Mắt oval đen đặc cổ điển, mày chữ V sắc, miệng mím chặt
+        _draw_oval_eye(d, lx, ey + 8, 98, 140, sparkle=False)
+        _draw_oval_eye(d, rx, ey + 8, 98, 140, sparkle=False)
+        _draw_brow(d, (lx - 112, ey - 240), (lx + 102, ey - 146), 34)
+        _draw_brow(d, (rx - 102, ey - 146), (rx + 112, ey - 240), 34)
+        d.line([(cx - 150, my + 28), (cx + 150, my + 28)], fill=INK, width=34)
+        d.ellipse([cx - 167, my + 11, cx - 133, my + 45], fill=INK)
+        d.ellipse([cx + 133, my + 11, cx + 167, my + 45], fill=INK)
 
     elif name == "nghi_ngo":
-        _draw_oval_eye(d, lx, ey, 112, 152)
-        _draw_oval_eye(d, rx, ey + 10, 112, 134)
-        _draw_brow(d, (lx - 110, ey - 268), (lx + 106, ey - 294), 30)
-        _draw_brow(d, (rx - 112, ey - 196), (rx + 112, ey - 196), 32)
-        d.line([(cx - 132, my + 32), (cx + 144, my - 8)], fill=INK, width=32)
+        # Mắt oval đen đặc cổ điển, 1 mày nhướng, 1 mày ngang
+        _draw_oval_eye(d, lx, ey, 96, 142, sparkle=False)
+        _draw_oval_eye(d, rx, ey + 10, 96, 126, sparkle=False)
+        _draw_brow(d, (lx - 98, ey - 248), (lx + 94, ey - 274), 30)
+        _draw_brow(d, (rx - 102, ey - 182), (rx + 102, ey - 182), 32)
+        d.line([(cx - 134, my + 36), (cx + 144, my - 6)], fill=INK, width=32)
 
     elif name == "hao_hung":
-        _draw_oval_eye(d, lx, ey - 8, 128, 180, sparkle=True, big_shine=True)
-        _draw_oval_eye(d, rx, ey - 8, 128, 180, sparkle=True, big_shine=True)
-        _draw_brow(d, (lx - 114, ey - 276), (lx + 112, ey - 304), 30)
-        _draw_brow(d, (rx - 112, ey - 304), (rx + 114, ey - 276), 30)
-        box = [cx - 236, my - 96, cx + 236, my + 186]
+        _draw_oval_eye(d, lx, ey - 6, 112, 166, sparkle=True, big_shine=True)
+        _draw_oval_eye(d, rx, ey - 6, 112, 166, sparkle=True, big_shine=True)
+        _draw_brow(d, (lx - 102, ey - 252), (lx + 96, ey - 282), 30)
+        _draw_brow(d, (rx - 96, ey - 282), (rx + 102, ey - 252), 30)
+        box = [cx - 234, my - 88, cx + 234, my + 190]
         d.chord(box, start=0, end=180, fill=MOUTH_DARK, outline=INK, width=30)
-        d.chord([cx - 144, my + 32, cx + 144, my + 174], start=0, end=180, fill=TONGUE)
-        d.rectangle([cx - 192, my + 32, cx + 192, my + 70], fill=WHITE)
-        d.line([(cx - 232, my + 45), (cx + 232, my + 45)], fill=INK, width=30)
+        d.chord([cx - 142, my + 36, cx + 142, my + 178], start=0, end=180, fill=TONGUE)
+        d.rectangle([cx - 190, my + 36, cx + 190, my + 74], fill=WHITE)
+        d.line([(cx - 230, my + 51), (cx + 230, my + 51)], fill=INK, width=30)
 
     elif name == "soc_cuc_dai":
-        # Đúng 1 biểu cảm đỉnh điểm twist 0.5s: mắt trợn trắng anime + miệng há to
-        for ex in (lx, rx):
-            d.ellipse([ex - 184, ey - 228, ex + 184, ey + 214], fill=WHITE, outline=INK, width=34)
-            d.ellipse([ex - 118, ey - 148, ex + 118, ey + 138], outline=INK, width=12)
-            d.ellipse([ex - 38, ey - 40, ex + 38, ey + 36], fill=INK)
-        _draw_brow(d, (lx - 136, ey - 318), (lx + 118, ey - 356), 32)
-        _draw_brow(d, (rx - 118, ey - 356), (rx + 136, ey - 318), 32)
-        d.ellipse([cx - 228, my - 132, cx + 228, my + 272], fill=MOUTH_DARK, outline=INK, width=34)
-        d.ellipse([cx - 138, my + 88, cx + 138, my + 250], fill=TONGUE)
+        # Frame cao trào @Gneef: 2 mắt trợn trắng to ~50% ngang mặt + nét nhăn dưới mắt + miệng há cực đại lộ 2 hàm răng & lưỡi
+        slx, srx = int(S * 0.34), int(S * 0.66)
+        sey = int(S * 0.39)
+        for ex in (slx, srx):
+            d.ellipse([ex - 245, sey - 255, ex + 245, sey + 235], fill=WHITE, outline=INK, width=36)
+            d.ellipse([ex - 160, sey - 168, ex + 160, sey + 154], outline=INK, width=12)
+            d.ellipse([ex - 42, sey - 44, ex + 42, sey + 40], fill=INK)
+            # Nét nhăn căng dưới mắt
+            d.arc([ex - 165, sey + 196, ex + 165, sey + 310], start=20, end=160, fill=INK, width=16)
+            d.arc([ex - 115, sey + 228, ex + 115, sey + 332], start=28, end=152, fill=INK, width=12)
+
+        _draw_brow(d, (slx - 160, sey - 300), (slx + 125, sey - 348), 34)
+        _draw_brow(d, (srx - 125, sey - 348), (srx + 160, sey - 300), 34)
+
+        # Miệng há cực đại lộ cả hàm răng trên, hàm răng dưới và lưỡi
+        m_top, m_bot = my - 46, my + 454
+        d.ellipse([cx - 310, m_top, cx + 310, m_bot], fill=MOUTH_DARK, outline=INK, width=36)
+        # Lưỡi đỏ ở giữa đáy miệng
+        d.ellipse([cx - 185, my + 190, cx + 185, my + 418], fill=TONGUE)
+        # Hàm răng trên
+        d.chord([cx - 280, m_top + 14, cx + 280, m_top + 204], start=192, end=348, fill=WHITE, outline=INK, width=20)
+        # Hàm răng dưới
+        d.chord([cx - 260, m_bot - 190, cx + 260, m_bot - 14], start=14, end=166, fill=WHITE, outline=INK, width=20)
+        # Vẽ lại viền miệng ngoài sắc nét
+        d.ellipse([cx - 310, m_top, cx + 310, m_bot], outline=INK, width=36)
 
     else:
         raise ValueError(f"Không có biểu cảm '{name}'. Hỗ trợ: {TAT_CA_BIEU_CAM}")
@@ -210,7 +219,6 @@ def tao_vat_lieu_mat_gneef(expression: str = "binh_thuong"):
     img_path = ensure_face(expression)
     mat = bpy.data.materials.new(name=mat_name)
     mat.use_nodes = True
-    # Blender 5.3 EEVEE: dùng surface_render_method = "BLENDED"
     if hasattr(mat, "surface_render_method"):
         mat.surface_render_method = "BLENDED"
     elif hasattr(mat, "blend_method"):
