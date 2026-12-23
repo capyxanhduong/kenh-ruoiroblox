@@ -374,79 +374,7 @@ def goi(col, x, y, z):
     mem(o, 2)
 
 
-def chan_dap(col, x0, x1, y, rong, z_dem, cao_nguoi):
-    """Chăn phủ thân: gồ theo người, rủ xuống hai mép giường, có nếp."""
-    m = vai("Chan_Lam", "#1A3270", 0.19)
-    nx, ny = 70, 60
-    bm = bmesh.new()
-    vs = []
-    nua = rong / 2
-    for i in range(nx + 1):
-        u = i / nx
-        x = x0 + (x1 - x0) * u
-        h = []
-        for j in range(ny + 1):
-            v = -1.20 + 2.40 * j / ny                      # |v| > 1: phần rủ
-            yy = y + max(-1, min(1, v)) * nua
-            ru = max(0.0, abs(v) - 1.0) / 0.20
-            yy += math.copysign(0.035 * min(1, ru * 2), v) if ru else 0.0
-            go_ = cao_nguoi * max(0.0, 1 - (abs(v) / 1.12) ** 10) * (1 - 0.14 * u)
-            nep = 0.010 * math.sin(x * 17 + v * 3) + 0.007 * math.sin(v * 13 - x * 6)
-            z = z_dem + 0.028 + go_ + nep - 0.27 * ru
-            h.append(bm.verts.new((x, yy + (0.01 * math.sin(x * 15) if ru else 0), z)))
-        vs.append(h)
-    for a, b in zip(vs, vs[1:]):
-        for j in range(ny):
-            bm.faces.new((a[j], b[j], b[j + 1], a[j + 1]))
-    o = R._obj("chan", bm, [m], col, goc_sac=80)
-    P.uv_met(o, truc=0)
-    md = o.modifiers.new("day", "SOLIDIFY")
-    md.thickness, md.offset = 0.030, 0.0
-    khoi("gap_chan", (x0 + 0.02, y, z_dem + 0.028 + cao_nguoi * 0.55), (0.12, rong * 0.72, 0.05), vai("Chan_Gap", "#5E76B8", 0.17), col, 0.024)
-
-
-# ---------------------------------------------------------------- Mẹ
-def _toc_me(dau, col):
-    t = T.Toc(dau, 31)
-    t.nham, t.rang = True, 0.0
-    t.vom(tran=0.60, mai=-0.55, gay=-0.80, ben=0.09, dinh=0.15, sau=0.13, mep=0.03, n=96, m=20)
-    for s in (-1, 1):                                     # hai suối tóc mượt ôm má, xuống quá vai
-        g = [(s * 0.55, 0.62, 0.92), (s * 1.16, 0.42, 0.25), (s * 1.20, 0.22, -0.65), (s * 1.34, 0.30, -1.75)]
-        P_ = [V(g[0]) * (1 - u) ** 3 + V(g[1]) * 3 * u * (1 - u) ** 2 + V(g[2]) * 3 * u * u * (1 - u) + V(g[3]) * u ** 3 for u in (i / 20 for i in range(21))]
-        t.duong(P_, 0.27, 0.13, 0.6, 14, 4.0)
-    for k, x in enumerate((-0.72, -0.25, 0.25, 0.72)):
-        g = [(x * 0.6, -0.80, 0.80), (x, -1.20, -0.10), (x * 1.35, -1.05, -1.20), (x * 1.6, -0.75, -1.95)]
-        P_ = [V(g[0]) * (1 - u) ** 3 + V(g[1]) * 3 * u * (1 - u) ** 2 + V(g[2]) * 3 * u * u * (1 - u) + V(g[3]) * u ** 3 for u in (i / 18 for i in range(19))]
-        t.duong(P_, 0.34, 0.14, 0.7, 14, 4.0)
-    o = t.xuat(col)
-    o.name = "me_toc"
-    return o
-
-
-def me_ngu(col, x_chan, y, z_dem):
-    """Mẹ R6 nằm ngửa đầu về -X, đầu nghiêng 55° về phía máy. Trả về tâm đầu."""
-    da = nhua("Ruoi_Da", R.DA_RENDER, 0.52, 0.2, phat=0.0)
-    da = nhua("Me_Da", "#FFD3A0", 0.52, 0.2, phat=0.03)
-    ao = vai("Me_Ao", "#C98BA6", 0.17)
-    quan = vai("Me_Quan", "#7E6E96", 0.15)
-    than = [khoi("me_than", (0, 0, 1.05), (R.TW, R.TD, R.TORSO_H), ao, col, 0.016, truc=2),
-            ong("me_co_ao", [(-0.11, -0.178, 1.398), (0, -0.182, 1.33), (0.11, -0.178, 1.398)], 0.012, vai("Me_Vien", "#F1D9E2"), col, 8)]
-    for s in (-1, 1):
-        than.append(khoi("me_tay", (s * 0.475, 0.045, 1.11), (R.STUD - 0.06, R.TD - 0.09, 0.56), ao, col, 0.016, truc=2))
-        than.append(khoi("me_ban_tay", (s * 0.475, 0.045, 0.765), (R.STUD - 0.064, R.TD - 0.094, 0.135), da, col, 0.016))
-        than.append(khoi("me_chan", (s * 0.176, 0, 0.36), (R.STUD - 0.004, R.TD - 0.02, 0.68), quan, col, 0.016, truc=2))
-    dau, prof = R._dau(da, col)
-    mat = R._vo_mat(prof, col, "nham_mat_u_u")
-    toc = _toc_me(dau, col)
-    quay = Matrix.Rotation(math.radians(-55), 4, "Z")      # quay mặt về phía máy
-    dat([dau, mat, toc], quay)
-    ca_nguoi = than + [dau, mat, toc]
-    # nằm: đỉnh đầu -> -X, mặt trước -> +Z, ngang người -> +Y
-    B = Matrix(((0, 0, -1, x_chan), (1, 0, 0, y), (0, -1, 0, z_dem + R.TD / 2 + 0.005), (0, 0, 0, 1)))
-    dat(ca_nguoi, B)
-    return B @ V((0, 0, R.HEAD_Z))
-
-
+# ---------------------------------------------------------------- chữ ngủ
 def zzz(col, goc):
     m = phat("Zzz_Phat", "#CFE6FF", 1.2)
     for i, (dx, dz, co) in enumerate(((0.10, 0.34, 0.11), (0.24, 0.50, 0.16), (0.43, 0.71, 0.23))):
@@ -683,67 +611,160 @@ def phong_ngay():
     return ruoi
 
 
-def phong_dem():
+def vai_soc(ten, dam, nhat, chi, buoc=0.22, tile=0.19):
+    """Vải hessian dệt kẻ sọc dọc theo trục Y (chia sọc theo toạ độ X)."""
+    if ten in bpy.data.materials:
+        return bpy.data.materials[ten]
+    m, N = P._moi(ten)
+    a = P._bo(N, "hessian_230", tile)
+    lum = N("ShaderNodeRGBToBW", {0: a["mau"]}).outputs[0]
+    det = N.khoang(lum, 0.10, 0.32, 0.45, 1.50)
+    x = N("ShaderNodeSeparateXYZ", {0: N("ShaderNodeTexCoord").outputs["Object"]}).outputs[0]
+    u = N.toan("FRACT", N.toan("MULTIPLY_ADD", x, 1.0 / buoc, 40.0))
+    c = N.mau("MIX", N.toan("GREATER_THAN", u, 0.52), P.lin(dam), P.lin(nhat))
+    c = N.mau("MIX", N.toan("LESS_THAN", N.toan("ABSOLUTE", N.toan("SUBTRACT", u, 0.26)), 0.035), c, P.lin(chi))
+    c = N.mau("MULTIPLY", 1.0, c, N("ShaderNodeCombineColor", {0: det, 1: det, 2: det}).outputs[0])
+    n = N("ShaderNodeNormalMap", {0: 2.0, 1: a["nor"]}, uv_map="UVMet").outputs[0]
+    n = N("ShaderNodeBump", {"Strength": 0.9, "Distance": 0.004, "Height": a["cao"], "Normal": n}).outputs[0]
+    P._ket(N, c, N.khoang(a["nham"], 0.3, 0.95, 0.72, 0.95), 0.18, n)
+    return m
+
+
+def chan_ke(col, cx, rong, mat_cat, z_dem):
+    """Chăn kẻ phủ chân. mat_cat = [(y, z đỉnh)] từ cuối giường tới mép gập trên bụng."""
+    nua = rong / 2
+    nx = 60
+    ys = []
+    for (ya, za), (yb, zb) in zip(mat_cat, mat_cat[1:]):
+        ys += [(ya + (yb - ya) * i / 10, za + (zb - za) * i / 10) for i in range(10)]
+    ys.append(mat_cat[-1])
+    bm = bmesh.new()
+    vs = []
+    for y, zt in ys:
+        h = []
+        for j in range(nx + 1):
+            v = -1.18 + 2.36 * j / nx                       # |v| > 1: phần rủ
+            ru = max(0.0, abs(v) - 1.0) / 0.18
+            x = cx + max(-1.0, min(1.0, v)) * nua + math.copysign(0.035 * min(1.0, ru * 2), v) * (1 if ru else 0)
+            go_ = (zt - z_dem - 0.03) * max(0.0, 1 - (abs(v) / 1.08) ** 8)
+            nep = 0.009 * math.sin(y * 19 + v * 4) + 0.006 * math.sin(v * 14 - y * 7)
+            h.append(bm.verts.new((x, y, z_dem + 0.03 + go_ + nep - 0.30 * ru)))
+        vs.append(h)
+    for a, b in zip(vs, vs[1:]):
+        for j in range(nx):
+            bm.faces.new((a[j], a[j + 1], b[j + 1], b[j]))
+    m = vai_soc("Chan_Soc", "#1B2F66", "#5A7CC4", "#C9D6F2")
+    o = R._obj("chan_ke", bm, [m], col, goc_sac=80)
+    P.uv_met(o, truc=1)
+    md = o.modifiers.new("day", "SOLIDIFY")
+    md.thickness, md.offset = 0.030, 0.0
+    y, zt = mat_cat[-1]                                      # mép gập: cuộn vải trắng
+    ong("mep_gap", [(cx - nua * 0.99 + 2 * nua * 0.99 * i / 24, y, zt - 0.012 - 0.16 * abs(i / 12 - 1) ** 8) for i in range(25)],
+        0.030, vai("Mep_Chan", "#D7DDEA", 0.14), col, 12)
+    return o
+
+
+def den_ban(col, tx, ty, go_):
+    """Tủ đầu giường + đèn ngủ chụp vải đang bật (nguồn sáng ấm của Set 2)."""
+    khoi("tu", (tx, ty, 0.29), (0.44, 0.42, 0.54), go_, col, 0.018, truc=0)
+    khoi("mat_tu", (tx, ty, 0.575), (0.50, 0.46, 0.035), go_, col, 0.008, truc=0)
+    khoi("ngan", (tx, ty - 0.218, 0.40), (0.36, 0.02, 0.18), go_, col, 0.006, truc=0)
+    khoi("num_ngan", (tx, ty - 0.238, 0.40), (0.05, 0.022, 0.022), nhua("Num", "#8D8F96", 0.3, 0.5, kim=0.9), col, 0.008)
+    ong("de_den", [(tx, ty, 0.59 + d) for d in (0, 0.02, 0.07, 0.16, 0.26, 0.34)], lambda t: 0.10 - 0.085 * min(1, t * 2.2) + 0.035 * math.sin(math.pi * t),
+        nhua("Den_De", "#7A4A2C", 0.3, 0.5), col, 20)
+    o = ong("chup", [(tx, ty, 0.88 + d) for d in (0, 0.08, 0.16, 0.25)], lambda t: 0.19 - 0.075 * t, phat("Chup_Sang", "#FFA852", 1.35), col, 32)
+    o.visible_shadow = False
+    for z, r in ((0.885, 0.192), (1.128, 0.117)):
+        ong("vien_chup", [(tx + r * math.cos(math.tau * i / 40), ty + r * math.sin(math.tau * i / 40), z) for i in range(40)], 0.008,
+            nhua("Vien_Chup", "#8A4A24", 0.5, 0.3), col, 8, kin=True)
+    den("den_ngu", "POINT", (tx, ty, 1.04), (tx, ty - 1, 1.0), mau_tuyen("#FFA852"), 46, 0.10, True)
+
+
+def phong_dem(ngoi=False, co_me=True):
+    """Set 2: phòng ngủ đêm. Ruồi nằm tựa gối (ngoi=True: bật ngồi dậy, chăn tụt xuống bụng);
+    Mẹ ngủ gục trên ghế sát mép phải giường (co_me=False: chỉ dựng phòng + giường + Ruồi).
+    Trả về dict Ruồi, thêm "col", "so" (số ngực), "go_ghe", "me", "ghe", "cho", "huong"."""
+    import dao_cu_hoi1 as D                                  # nạp muộn: dao_cu_hoi1 import boi_canh
+
     col = col_cua("BC2")
-    lo = (0.55, 0.95, 1.30, 2.45, False)
-    rong, sau, cao = 5.5, 5.0, 3.2
-    toi = go("Go_Dem", "#4A3326", (0.45, 0.6))
-    san_van(col, rong, sau, go("Go_San_Dem", "#66493A"), nhua("Khe_San_Dem", "#120C09", 0.9, 0.0), 8)
-    dinh = phong(col, rong, sau, cao, vua("Vua_Dem", "#1E2636"), nhua("Chan_Dem", "#2C3347", 0.55, 0.25), lo)
+    lo = (-1.12, 0.95, 1.10, 2.40, False)
+    rong, sau, cao = 4.6, 5.0, 3.3
+    toi = go("Go_Dem", "#6E4A32", (0.42, 0.55))
+    lam = go("Go_Lam_Dem", "#53392A", (0.45, 0.6), 0.6)
+    san_van(col, rong, sau, go("Go_San_Dem", "#7A5844"), nhua("Khe_San_Dem", "#1C130E", 0.9, 0.0), 8)
+    dinh = phong(col, rong, sau, cao, vua("Vua_Dem", "#4A5272"), lam, lo)
     y = sau / 2
-    khung = nhua("Khung_Dem", "#8A93A8", 0.5, 0.3)
+    khung = go("Go_Khung_Dem", "#8A6648", (0.42, 0.55), 0.6)
     khung_cua(col, lo, y, khung, dinh, (0.0,), (1.70,))
-    troi_ngoai(col, lo, y, "#2E4A82", "#10204A", 1.3)
-    m = bpy.data.materials.new("Trang_Sang")
-    m = phat("Mat_Trang", "#E8F1FF", 3.0)
-    ong("trang", [(0.86, y + 0.52, 2.10 + d) for d in (-0.11, -0.095, -0.06, 0, 0.06, 0.095, 0.11)], lambda t: max(0.004, 0.11 * math.sin(math.pi * t) ** 0.5), m, col, 24, dep=0.15)
-    xanh = vai("Rem_Dem", "#283457", 0.16)
+    troi_ngoai(col, lo, y, "#5B7FD6", "#1E3270", 1.3)
+    ong("trang", [(-0.92, y + 0.52, 2.08 + d) for d in (-0.11, -0.095, -0.06, 0, 0.06, 0.095, 0.11)],
+        lambda t: max(0.004, 0.11 * math.sin(math.pi * t) ** 0.5), phat("Mat_Trang", "#E8F1FF", 3.0), col, 24, dep=0.15)
+    xanh = vai("Rem_Dem", "#31427A", 0.16)
     cx, w = lo[0], lo[2]
-    rem(col, cx - w / 2 - 0.30, 1, y - 0.14, 2.62, 0.58, xanh, 1.30)
-    rem(col, cx + w / 2 + 0.30, -1, y - 0.14, 2.62, 0.58, xanh, 1.30)
-    thanh_rem(col, cx - w / 2 - 0.38, cx + w / 2 + 0.38, y - 0.14, 2.66)
-    # giường + Mẹ
-    gy, gr, z_dem = 1.22, 1.36, 0.54
-    giuong(col, toi, -1.18, 1.10, gy, gr)
-    goi(col, -0.86, gy, z_dem + 0.02)
-    dau = me_ngu(col, 0.89, gy, z_dem + 0.015)
-    chan_dap(col, -0.27, 1.07, gy, gr, z_dem, 0.41)
-    zzz(col, dau)
-    # tủ đầu giường + đèn ngủ tắt
-    tx, ty = -1.10, 2.12
-    khoi("tu", (tx, ty, 0.29), (0.44, 0.44, 0.50), toi, col, 0.018, truc=0)
-    khoi("mat_tu", (tx, ty, 0.555), (0.48, 0.48, 0.035), toi, col, 0.008, truc=0)
-    khoi("ngan", (tx, ty - 0.228, 0.38), (0.36, 0.02, 0.18), toi, col, 0.006, truc=0)
-    khoi("num_ngan", (tx, ty - 0.248, 0.38), (0.05, 0.022, 0.022), nhua("Num", "#8D8F96", 0.3, 0.5, kim=0.9), col, 0.008)
-    ong("de_den", [(tx, ty, 0.57 + d) for d in (0, 0.02, 0.07, 0.13, 0.20, 0.26)], lambda t: 0.095 - 0.08 * min(1, t * 2.2) + 0.03 * math.sin(math.pi * t), nhua("Den_De", "#3A4054", 0.3, 0.5), col, 20)
-    ong("chup", [(tx, ty, 0.80 + d) for d in (0, 0.07, 0.14, 0.21)], lambda t: 0.17 - 0.075 * t, vai("Chup_Den", "#8E8A84", 0.12), col, 28)
-    # ghế cạnh giường + Ruồi ngồi canh
-    goc = math.radians(-42)
-    cho = V((0.54, -0.05, 0))
-    Mg = Matrix.Translation(cho) @ Matrix.Rotation(goc, 4, "Z")
-    dat(ghe(col, toi, 0.525), Mg)
-    ruoi = R.tao_ruoi(bieu_cam="lo_lang_gon_song", tay_xoe=3.0)
-    S.tao_so_nguc("dem", arm=ruoi["arm"])
-    arm = ruoi["arm"]
-    for ten, g in (("dui.R", -90), ("dui.L", -90), ("tay_tren.R", -16), ("tay_tren.L", -16)):
-        pb = arm.pose.bones[ten]
-        Tm = Matrix.Translation(pb.head)
-        pb.matrix = Tm @ Matrix.Rotation(math.radians(g), 4, "X") @ Tm.inverted() @ pb.matrix
-        bpy.context.view_layer.update()
-    arm.location, arm.rotation_euler = cho, (0, 0, goc)
-    bpy.context.view_layer.update()
-    # ánh sáng: trăng xiên qua cửa sổ, phần còn lại do số phát sáng
-    nen_troi((*mau_tuyen("#060A14"), 1), 1.0)
-    huong = V((-0.20, -0.75, -0.57)).normalized()
-    den("trang_sun", "SUN", V((1, 3, 4)), V((1, 3, 4)) + huong, mau_tuyen("#7EA8FF"), 11.0, 0.8, True)
-    vet_trang(col, V((-2.55, -1.05, 2.75)), V((-0.22, -0.42, 0.0)))     # trăng qua cửa sổ hông (ngoài khung): ô sáng trên sàn
-    den("trang_me", "AREA", (-0.2, 0.2, 2.7), (-0.4, 1.2, 0.6), mau_tuyen("#7EA8FF"), 16, 1.4)
-    den("diu", "AREA", (-1.4, -2.0, 2.2), (0, 0.8, 0.8), (0.50, 0.58, 0.85), 16, 2.2)
-    huong_mat = V((math.sin(goc), -math.cos(goc), 0))
-    ben = V((-huong_mat.y, huong_mat.x, 0))
-    den("rim", "AREA", cho - huong_mat * 0.55 + ben * 0.55 + V((0, 0, 1.95)), cho + V((0, 0, 1.45)), mau_tuyen("#7EA8FF"), 30, 0.35)
-    den("cyan_mat", "POINT", cho + huong_mat * 0.46 + V((0, 0, 1.20)), cho, mau_tuyen("#7DF9FF"), 2.0, 0.08)
-    den("am_mat", "AREA", cho + huong_mat * 1.1 - ben * 0.7 + V((0, 0, 1.7)), cho + V((0, 0, 1.45)), (1.0, 0.80, 0.72), 6, 0.6)
-    ruoi["huong"] = huong_mat
-    ruoi["cho"] = cho
+    rem(col, cx - w / 2 - 0.22, 1, y - 0.14, 2.60, 0.50, xanh, 1.30)
+    rem(col, cx + w / 2 + 0.22, -1, y - 0.14, 2.60, 0.50, xanh, 1.30)
+    thanh_rem(col, cx - w / 2 - 0.30, cx + w / 2 + 0.30, y - 0.14, 2.64)
+    lam_go(col, lam, "x", y, -rong / 2, rong / 2, -1, 0.92)
+    lam_go(col, lam, "y", rong / 2, -sau / 2, y, -1, 0.92)
+    lam_go(col, lam, "y", -rong / 2, -sau / 2, y, 1, 0.92)
+    ke_sach(col, 1.42, y - 0.22, toi, 0.92, 2.05)
+    khung_tranh(col, (-0.12, y - 0.025, 1.98), 0.52, 0.64, khung, "#3E6B62")
+    khung_tranh(col, (0.52, y - 0.025, 1.82), 0.36, 0.42, khung, "#8E4A32")
+    khung_tranh(col, (rong / 2 - 0.025, 0.9, 1.75), 0.50, 0.60, khung, "#40516E", "y")
+    tham(col, 0.55, -0.25, 2.2, 2.0)
+    den_ban(col, 0.66, 1.98, toi)
+
+    # giường dọc theo Y, đầu giường ở +Y
+    bx, gr, z_dem = -0.35, 1.30, 0.54
+    for sx in (-1, 1):
+        khoi("thanh_giuong", (bx + sx * (gr / 2 + 0.02), 0.80, 0.26), (0.08, 2.14, 0.22), toi, col, 0.02, truc=1)
+        for yy, h in ((-0.27, 0.62), (1.90, 1.55)):
+            khoi("tru", (bx + sx * (gr / 2 + 0.03), yy, h / 2), (0.11, 0.11, h), toi, col, 0.022, truc=2)
+    khoi("dau_giuong", (bx, 1.93, 0.95), (gr + 0.02, 0.07, 0.95), toi, col, 0.025, truc=0)
+    khoi("dau_giuong_mu", (bx, 1.91, 1.44), (gr + 0.16, 0.12, 0.08), toi, col, 0.030, truc=0)
+    khoi("chan_giuong", (bx, -0.29, 0.34), (gr + 0.02, 0.07, 0.34), toi, col, 0.02, truc=0)
+    khoi("dem", (bx, 0.80, 0.43), (gr - 0.02, 2.10, 0.22), vai("Dem_Vai", "#C9CCD4", 0.2), col, 0.075)
+    trang = vai("Goi_Trang", "#EEF0F6", 0.14)
+    q = Matrix.Rotation(math.radians(-48), 4, "X")
+    mem(khoi("goi_lung", (bx, 1.40, 0.82), (1.06, 0.24, 0.66), trang, col, 0.09, xoay=q), 2)
+    mem(khoi("goi_dau", (bx, 1.71, 1.22), (0.86, 0.24, 0.52), trang, col, 0.10, xoay=Matrix.Rotation(math.radians(-18), 4, "X")), 2)
+
+    ruoi = R.tao_ruoi(bieu_cam="lo_lang_gon_song", tay_xoe=8.0)
+    so = S.tao_so_nguc("dem", arm=ruoi["arm"])
+    for o in bpy.data.collections["NV_ruoi"].objects:        # dây túi chéo đen cắt ngang số: ẩn trong cảnh ngủ
+        if o.name.startswith(("ruoi_quai", "ruoi_tui")) and not o.name.startswith("ruoi_tui_ao"):
+            o.hide_render = True
+    hong = 0.75
+    R.dat_tu_the(ruoi, tay_phai=(30, 12, 0) if not ngoi else (22, 14, 0), tay_trai=(30, 12, 0) if not ngoi else (22, 14, 0),
+                 chan_phai=(90, 0, 0), chan_trai=(90, 0, 0), than=(0 if ngoi else -40, 0, 0), dau=(0 if ngoi else 26, 0, 0),
+                 vi_tri=(bx, hong, z_dem + R.TD / 2 - R.LIMB_H), huong=0)
+    mep = [(0.45, 0.91), (0.565, 0.875)] if ngoi else [(0.60, 0.95), (0.74, 0.97)]
+    chan_ke(col, bx, gr + 0.04, [(-0.31, 0.50), (-0.27, 0.86), (-0.20, 0.92), (0.20, 0.93)] + mep, z_dem)
+
+    ruoi.update(col=col, so=so, go_ghe=toi, me=None, ghe=None, huong=V((0, -1, 0)), cho=V((bx, hong, 0)))
+    if co_me:
+        ruoi["me"], ruoi["ghe"] = me_ghe(col, toi, (1.03, 0.50, 0), -40)
+        zzz(col, V((0.92, 0.45, 1.66)))
+    # ánh sáng 2 tông: đèn ngủ ấm (den_ban) + trăng xanh chàm bên trái; fill mềm để mặt không tối
+    nen_troi((*mau_tuyen("#2A3866"), 1), 1.6)
+    lanh = mau_tuyen("#5B7FD6")
+    den("trang_cua", "AREA", (-2.0, 1.5, 2.3), (-0.4, 0.5, 0.6), lanh, 55, 0.7, True)
+    vet_trang(col, V((-2.2, -0.2, 2.8)), V((-1.35, -0.15, 0.0)), 0.55, 0.75)
+    den("diu", "AREA", (-0.9, -2.2, 2.2), (-0.2, 0.9, 1.1), (0.72, 0.76, 0.95), 34, 1.8)
+    den("am_ke", "AREA", (1.5, 0.2, 2.6), (0.6, 1.6, 0.9), mau_tuyen("#FFA852"), 24, 1.2)
+    den("tran", "AREA", (-0.2, 0.6, 3.1), (-0.2, 0.6, 0), (0.55, 0.62, 0.90), 34, 2.4)
     return ruoi
+
+
+def me_ghe(col, go_, vi_tri, huong):
+    """Mẹ (tóc bob, áo khoác nâu) ngồi gục ngủ trên ghế gỗ, ngực số 232,314. Trả về (nhóm Mẹ, ghế)."""
+    import dao_cu_hoi1 as D
+
+    M = Matrix.Translation(V(vi_tri)) @ Matrix.Rotation(math.radians(huong), 4, "Z")
+    g = ghe(col, go_, 0.525)
+    dat(g, M)
+    n = D.me(col, "nham_mat_u_u")
+    n["than"] += D.so_nguc(col, "232,314", (0, -0.205, 1.03), 0.50, 0.125, den=0.6)
+    D.dang(n, (26, 4, 14), (26, 4, 14), chan_phai=88, chan_trai=88, cui=26, nghieng=12)
+    D.dat_nguoi(n, vi_tri, huong)
+    return n, g

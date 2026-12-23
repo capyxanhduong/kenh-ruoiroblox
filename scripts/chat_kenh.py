@@ -7,6 +7,8 @@ import numpy as np
 GAIN = (1.03, 1.01, 0.96)          # ngả vàng kem
 LIFT = (1.01, 0.99, 0.97)          # bóng tối ngả nâu ấm
 VIGNETTE = 0.16                    # tối ở góc (tuyến tính) ~ 8% trên ảnh sau AgX
+GAIN_DEM = (1.00, 1.00, 1.02)      # che_do="dem": đêm lạnh sạch
+LIFT_DEM = (0.97, 0.98, 1.03)
 
 
 def _anh_vignette(rong, cao):
@@ -26,8 +28,9 @@ def _anh_vignette(rong, cao):
     return im
 
 
-def ap_compositor_kenh(sc, glare=0.40):
-    """AgX Punchy, tắt DOF, Glare Fog Glow, Color Balance ấm, vignette mảnh."""
+def ap_compositor_kenh(sc, glare=0.40, che_do="ngay"):
+    """AgX Punchy, tắt DOF, Glare Fog Glow, Color Balance ấm ("ngay") hoặc lạnh ("dem"), vignette mảnh."""
+    dem = che_do == "dem"
     sc.view_settings.view_transform = "AgX"
     sc.view_settings.look = "AgX - Punchy"
     for c in bpy.data.cameras:
@@ -43,11 +46,11 @@ def ap_compositor_kenh(sc, glare=0.40):
     g.inputs["Strength"].default_value = glare
     g.inputs["Size"].default_value = 0.6
     g.inputs["Quality"].default_value = "High"
-    g.inputs["Tint"].default_value = (1.0, 0.93, 0.82, 1.0)
+    g.inputs["Tint"].default_value = (1.0, 1.0, 1.0, 1.0) if dem else (1.0, 0.93, 0.82, 1.0)
 
     cb = ng.nodes.new("CompositorNodeColorBalance")
-    cb.inputs["Color Lift"].default_value = (*LIFT, 1.0)
-    cb.inputs["Color Gain"].default_value = (*GAIN, 1.0)
+    cb.inputs["Color Lift"].default_value = (*(LIFT_DEM if dem else LIFT), 1.0)
+    cb.inputs["Color Gain"].default_value = (*(GAIN_DEM if dem else GAIN), 1.0)
 
     vg = ng.nodes.new("CompositorNodeImage")
     r = sc.render
