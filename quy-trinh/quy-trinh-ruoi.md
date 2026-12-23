@@ -1,29 +1,26 @@
-# Quy trình sản xuất Ruồi Roblox
+# Quy trình sản xuất chuẩn @Gneef (Headless Blender 5.3)
 
-## Cài một lần
-1. Mở Roblox Studio, tạo place Baseplate, lưu `ruoi.rbxl` (ngoài Git).
-2. `.\tools\rojo.exe serve` → Studio: tab Plugins → Rojo → Connect.
-3. Asset Manager → Import `assets/ruoi_36_faces_6x6.png` → Copy Asset ID →
-   dán vào `FaceRig2D.ATLAS_ID` (`"rbxassetid://<id>"`). Chưa dán thì hiện mặt vẽ tạm.
-4. (Tuỳ chọn) Muốn thay tóc bằng Hair Accessory catalog: thêm `tên_kiểu = assetId` vào `HairLibrary.ASSETS`,
-   chạy `Showcase21Cast.run()` trong Edit mode (tự nạp vào `ReplicatedStorage.HairCache`), lưu place.
+Tài liệu tóm tắt quy trình chạy thực tế theo luật trong `CLAUDE.md`.
 
-## Duyệt dàn nhân vật
-Command Bar: `require(game.ReplicatedStorage.Shared.Showcase21Cast).run()`
-rồi `.back()`, `.threeQuarter()`, `.front()`.
-Chụp chính diện lưu `cast_library/bang-21-nhan-vat-ruoi.jpg`; sau lưng lưu `bang-10-nu-sau-lung.jpg`.
+## 1. Chuẩn bị môi trường (1 lần)
+- Cài **Blender 5.3** (`blender -b`) và **Python 3.12+** có sẵn `Pillow` (`pip install pillow`) + `ffmpeg`.
+- Sinh trước hoặc để tự động sinh bộ texture vải & bề mặt 1024×1024:
+  ```powershell
+  python scripts/vai_gneef.py
+  ```
+  Texture được lưu tại cache cục bộ `assets/textures_gneef/` (đã ignore trong `.gitignore`).
 
-## Mỗi tập
-| Bước | Việc | Ra |
+## 2. Quy trình cho mỗi tập (3 cổng duyệt bắt buộc)
+
+| Cổng | Mục tiêu | Thông số |
 |---|---|---|
-| 1 | Đọc bảng nhân vật + biểu cảm, chọn vai | danh sách vai trong `tap/<tap>.md` |
-| 2 | Kịch bản móc xích: hook 3s đầu, mỗi cảnh đẩy sang cảnh sau, kết có cú lật | `tap/<tap>.md` |
-| 3 | `Cutlist_<Tap>.luau`: 1.4–1.8s/shot, lia máy đa dạng, mặt và động tác đổi theo thoại | Cutlist |
-| 4 | Sửa `EPISODE` trong FilmRunner, Play | diễn thử |
-| 5 | OBS quay cửa sổ game (canvas 9:16 cắt giữa), Record → bấm `P` | bản quay |
-| 6 | `python scripts/ghep_final.py <bản quay> --voice voice.mp3 --music nhac.mp3 --name <tap>` | mp4 1080x1920 |
+| **Cửa 1** | Khóa style, vật liệu vải, mặt 2D, ánh sáng | Lưới 6 ảnh `1080x1920`, EEVEE `AgX - Punchy`, `use_dof = False` |
+| **Cửa 2** | Duyệt nhịp cắt, diễn xuất, phụ đề | Nháp `360x640 @ 4 samples`, `24fps`, tối đa 2 worker (`--phan 0/2`, `--phan 1/2`) |
+| **Cửa 3** | Xuất bản cuối | Final `1080x1920 @ 8 samples`, `24fps`, hậu kỳ `scripts/ghep_final.py` chuẩn `-15 LUFS` |
 
-## Tự kiểm trước khi gửi duyệt
-- Không shot nào đứng yên; không có shot ngoài 1.4–1.8s (FilmRunner cảnh báo ở Output).
-- Tóc, kính, váy không xuyên người khi diễn; mặt đúng cảm xúc câu thoại.
-- Âm lượng -15 LUFS, chớp xanh không lọt vào video.
+## 3. Hậu kỳ 1 lệnh (`scripts/ghep_final.py`)
+```powershell
+python scripts/ghep_final.py <input.mp4> --voice voice.mp3 --music nhac.mp3 --srt sub.srt --name tap01
+```
+- Phụ đề tự động tách thành từng cụm **1–2 chữ**, font không chân siêu đậm màu trắng viền đen dày, căn giữa ngang tại **67% từ trên xuống**.
+- Video final lưu tại `C:\Projects\kenh-ruoiroblox-out\<name>.mp4`.

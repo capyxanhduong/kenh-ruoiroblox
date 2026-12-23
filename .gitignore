@@ -1,12 +1,35 @@
-tools/rojo.exe
-tools/*.zip
+# Video, audio, Blender & heavy outputs
+*.blend
+*.blend1
+*.blend2
 *.mp4
+*.mov
+*.mkv
 *.wav
 *.mp3
-*.rbxl
-*.rbxlx
-*.rbxl.lock
-*.rbxlx.lock
-__pycache__/
-.DS_Store
+*.flac
+*.ogg
+*.png.tmp
+
+# Generated local caches & render outputs
+assets/textures_gneef/
+assets/faces_gneef/
+assets/maps/
+out/
+output/
+render_out/
 tmp/
+
+# Secrets & environment
+.env
+.env.*
+*.key
+*.pem
+*secret*
+
+# Python & OS
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+Thumbs.db
