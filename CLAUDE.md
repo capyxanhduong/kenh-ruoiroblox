@@ -15,6 +15,9 @@ Làm việc với chủ kênh bằng **tiếng Việt**. Đây là bộ luật d
 - `bang_tu_the.py`: bảng kiểm tư thế Ruồi.
 - `anh_nhan_vat.py`: 4 góc nhìn nhân vật.
 - `ghep_final.py`: hậu kỳ video 9:16, phụ đề, âm thanh `-15 LUFS`.
+- `chat_kenh.py`: LookDev chung của kênh (compositor, vân sần bề mặt).
+- `dao_cu_hoi1.py`: số ngực, nhân vật phụ, em bé, đạo cụ Tập 1 Hồi 1.
+- `duyet_hoi1.py`: lưới duyệt cảnh Hồi 1 (S01–S12, ảnh tĩnh).
 
 **Đọc `quy-trinh/ruoi-thong-so.md` trước mọi phiên.** KHÔNG sửa thông số Ruồi (tỷ lệ, kích thước, màu, tóc, số mặt) khi chủ kênh chưa yêu cầu.
 
