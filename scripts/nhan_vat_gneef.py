@@ -40,8 +40,10 @@ LIMB_D = 1.0 * STUD        # 0.35m
 BEVEL_M = 0.016            # Cạnh hộp Roblox sắc nét, không bo dày kiểu cục xà phòng
 
 SLEEVE_RATIOS = {
-    "short_sleeve": 0.42,  # 42% trên vải áo, 58% dưới da #FFE0B2
-    "long_sleeve": 0.78,   # 78% trên vải áo, 22% dưới bàn tay da #FFE0B2
+    "dai": 0.85,           # 85% trên vải áo, 15% dưới bàn tay da #FFE0B2
+    "ngan": 0.40,          # 40% trên vải áo, 60% dưới cánh tay da #FFE0B2
+    "long_sleeve": 0.85,
+    "short_sleeve": 0.40,
 }
 
 
@@ -510,10 +512,10 @@ def tao_nhan_vat_gneef(
     shoe_mat = _mat_don_sach(f"Gneef_Shoe_{shoe_hex}", shoe_hex, roughness=0.55)
     sole_mat = _mat_don_sach(f"Gneef_Sole_{sole_hex}", sole_hex, roughness=0.72)
 
-    # 1. Chân (86% trên quần vải + 14% dưới giày & viền đế mỏng, trục xoay tại hông Z = 2.0*STUD)
-    pants_h = LIMB_H * 0.86
-    shoe_h = LIMB_H * 0.10
-    sole_h = LIMB_H * 0.04
+    # 1. Chân (89% trên quần vải + 11% đáy chân là giày 8% & viền đế mỏng 3%, trục xoay tại hông Z = 2.0*STUD)
+    pants_h = LIMB_H * 0.89
+    shoe_h = LIMB_H * 0.08
+    sole_h = LIMB_H * 0.03
     legs = {}
     for side, sx in (("L", -0.5 * STUD), ("R", 0.5 * STUD)):
         hip = bpy.data.objects.new(f"{prefix}_Hip_{side}", None)
@@ -542,9 +544,9 @@ def tao_nhan_vat_gneef(
     gan_vat_lieu_gneef(torso, vat_lieu["ao"], base_color=mau["shirtColor"], accent_color=mau["accentColor"], uv_scale=1.5)
     torso.parent = root
 
-    # 3. Tay (chia 2 phần: short_sleeve 42%/58% hoặc long_sleeve 78%/22%)
-    sleeve_type = info.get("tay_ao", "long_sleeve")
-    sleeve_ratio = SLEEVE_RATIOS.get(sleeve_type, 0.78)
+    # 3. Tay (chia 2 phần: tay_ao "dai" 85%/15% hoặc "ngan" 40%/60%)
+    sleeve_type = info.get("tay_ao", "dai")
+    sleeve_ratio = SLEEVE_RATIOS.get(sleeve_type, 0.85)
     sleeve_h = LIMB_H * sleeve_ratio
     hand_h = LIMB_H * (1.0 - sleeve_ratio)
     arms = {}
@@ -612,6 +614,7 @@ def kiem_tra_dan_nhan_vat() -> dict:
         assert c["toc"]["kieu"] in HAIR_STYLES, f"Kiểu tóc không hợp lệ: {c['toc']['kieu']}"
         assert c["vat_lieu"]["ao"] in GENERATORS, f"Vật liệu áo không hợp lệ: {c['vat_lieu']['ao']}"
         assert c["vat_lieu"]["quan"] in GENERATORS, f"Vật liệu quần không hợp lệ: {c['vat_lieu']['quan']}"
+        assert c.get("tay_ao") in ("dai", "ngan"), f"tay_ao không hợp lệ ở {c['id']}: {c.get('tay_ao')}"
         assert c["bieu_cam_mac_dinh"] in TAT_CA_BIEU_CAM, f"Biểu cảm không hợp lệ: {c['bieu_cam_mac_dinh']}"
         assert "shoeColor" in c["mau"], f"Thiếu shoeColor ở {c['id']}"
     faces = sinh_tat_ca_mat(force=False)

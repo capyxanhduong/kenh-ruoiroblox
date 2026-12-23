@@ -3,10 +3,11 @@
 Quy tắc khóa cứng:
 - Khung dọc 9:16 (`1080x1920` final hoặc `360x640` nháp Cửa 2), `24fps`.
 - `use_dof = False` CỨNG trên mọi camera.
-- 4 cự ly chuẩn:
+- 5 cự ly chuẩn:
   - `close_75`: đầu + ngực chiếm 70-85% chiều cao khung hình (cảnh thoại/cảm xúc).
   - `medium_two_shot`: khung 2 nhân vật từ thắt lưng trở lên.
   - `wide_street`: toàn cảnh phố/sân vườn ngoại ô.
+  - `insert_prop`: cận cảnh đạo cụ / biển chữ phóng to trước ngực hoặc trên bàn (đọc trong 0.5s).
   - `top_down`: góc cắt mái từ trên cao, tự động gọi `bat_tat_tran(False)`.
 - Tự động gọi `gan_den_fill_theo_camera()` để mặt nhân vật luôn sáng trong ở mọi góc quay.
 """
@@ -32,6 +33,11 @@ SHOT_PRESETS = {
         "offset": (2.4, -7.2, 2.55),
         "look_offset": (0.0, 0.0, 1.25),
         "lens": 32.0,
+    },
+    "insert_prop": {
+        "offset": (0.08, -1.15, 1.32),
+        "look_offset": (0.0, 0.0, 1.05),
+        "lens": 58.0,
     },
     "top_down": {
         "offset": (0.0, -0.35, 7.8),

@@ -11,7 +11,7 @@ Làm việc với chủ kênh bằng **tiếng Việt**. Đây là bộ luật d
 ## 2. Năm trụ cột đồ họa & đạo diễn @Gneef (KHÔNG ĐƯỢC VI PHẠM)
 
 1. **Vật liệu vải & bề mặt thật 1024×1024 (`scripts/vai_gneef.py`)**
-   - Tự sinh texture 1024×1024 + bump map nhẹ bằng Pillow vào cache cục bộ `assets/textures_gneef/`: áo len dệt gân (`ribbed_knit`), sơ mi caro (`plaid`), váy hoa/tạp dề (`floral`), quần jeans (`jeans`), quần thể thao sọc (`striped_track`), ván gỗ (`wood_planks`), tường xanh cổ vịt / kem có phào chỉ trắng (`wall_teal_trim`, `wall_cream_trim`), hàng rào trắng (`white_fence`), đất vườn có đinh vuông (`studded_soil`).
+   - Tự sinh 13 bộ texture 1024×1024 + bump map nhẹ bằng Pillow vào cache cục bộ `assets/textures_gneef/`: `ribbed_knit` (`rib_w = 28` chống moiré), `plaid`, `floral`, `jeans`, `striped_track`, `wood_planks`, `studded_soil`, `white_fence`, `house_siding`, `grass_fresh`, `roof_shingles` (dùng tọa độ `Object` + `BOX` projection theo mét thực), cùng `wall_teal_trim` và `wall_cream_trim` (dùng `Generated` cho tường nội thất).
    - **CẤM** vật liệu nhựa 1 màu phẳng trên trang phục và bề mặt bối cảnh.
 
 2. **Ánh sáng sáng trong, mặt nhân vật luôn rõ (`scripts/anh_sang_gneef.py`)**
@@ -24,22 +24,26 @@ Làm việc với chủ kênh bằng **tiếng Việt**. Đây là bộ luật d
    - **Quy ước đơn vị:** `1 stud = 0.35m` (tỷ lệ **40% chân : 40% thân : 20% đầu**; tổng chiều cao thiếu niên/người lớn = `5.0 studs = 1.75m`; trẻ nhỏ = `~1.15m`):
      - **Đầu (Head):** hình trụ tròn lùn bầu Roblox (`cao 1.02 studs`, `rộng 1.15 studs`, bo tròn cạnh trên/dưới), hạ `head_pivot` xuống `LIMB_H + TORSO_H + HEAD_H * 0.46` đặt sát vai không lộ cổ gầy.
      - **Thân (Torso):** khối hộp `2.0w × 2.0h × 1.0d studs` cho cả nam & nữ, `BEVEL_M = 0.016m` sắc nét kiểu khối Roblox.
-     - **Tay (Arms):** mỗi bên `1.0w × 2.0h × 1.0d studs`, áp sát thân, chia 2 vật liệu: `short_sleeve` (`42%` áo / `58%` da `#FFE0B2`) và `long_sleeve` (`78%` áo / `22%` bàn tay da `#FFE0B2`).
-     - **Chân (Legs):** mỗi bên `1.0w × 2.0h × 1.0d studs`, đặt sát nhau, `86%` trên quần vải + `14%` dưới giày & viền đế mỏng (`shoeColor`/`soleColor`).
+     - **Tay (Arms):** mỗi bên `1.0w × 2.0h × 1.0d studs`, áp sát thân, chia 2 vật liệu: `tay_ao: "dai"` (`85%` trên vải áo / `15%` dưới bàn tay da `#FFE0B2`) và `tay_ao: "ngan"` (`40%` trên vải áo / `60%` dưới cánh tay da `#FFE0B2`).
+     - **Chân (Legs):** mỗi bên `1.0w × 2.0h × 1.0d studs`, đặt sát nhau, `89%` trên quần vải + `11%` (10–12%) đáy chân làm giày & viền đế mỏng (`shoeColor`/`soleColor`).
      - **Tóc & phụ kiện:** khối tóc dày gọn ôm sát đỉnh và hai bên đầu, giữ nguyên 10 kiểu tóc nữ nhiều lớp, KHÔNG bay lơ lửng trên đầu, KHÔNG che khuất mắt/lông mày.
 
-4. **Hệ biểu cảm 9 mặt & diễn xuất tiết chế thật (`scripts/bieu_cam_gneef.py` + `assets/faces_gneef/`)**
-   - Mặt 2D sắc nét dán ôm mặt trước khối trụ đầu (`roughness = 0.35`, không viền mờ), tự sinh bằng Pillow độ phân giải `1024×1024`:
-   - **8 biểu cảm sạch dùng cho 95% thời lượng** (mắt oval đen to rõ, lông mày mảnh, miệng tối giản):
-     1. `binh_thuong` — mắt oval đen, mày thư giãn, miệng cười nhẹ/ngang
-     2. `vui_tuoi` — miệng chữ D tươi, mày nâng nhẹ
-     3. `ngac_nhien` — miệng chữ O nhỏ gọn, mày nhướng cao
-     4. `lo_lang` — đầu mày nhíu hướng lên, miệng căng nhỏ
-     5. `buon_ba` — mày cụp, miệng cong xuống nhẹ
-     6. `tuc_gian` — mày chữ V sắc, miệng mím chặt
-     7. `nghi_ngo` — 1 mày nhướng, 1 mày ngang, miệng lệch nhẹ
-     8. `hao_hung` — mắt sáng to, miệng cười mở
-   - **Đúng 1 biểu cảm đỉnh điểm:** `soc_cuc_dai` (mắt trợn trắng anime + miệng há to) — **CHỈ được phép dùng tối đa 1 lần (0.5 giây)** tại cú twist mạnh nhất của tập.
+4. **Hệ biểu cảm 11 mặt đo thực tế & diễn xuất tiết chế thật (`scripts/bieu_cam_gneef.py` + `assets/faces_gneef/`)**
+   - Mặt 2D sắc nét dán ôm mặt trước khối trụ đầu (`roughness = 0.35`, `surface_render_method = "BLENDED"`, `face.visible_shadow = False`), gom 2 mắt gần nhau (`0.38 / 0.62`), miệng sát mắt (`0.61`), phóng to nét vẽ `+25%`, tự sinh bằng Pillow `1024×1024`:
+   - **8 mặt sạch nền:**
+     1. `binh_thuong` — mắt oval đen đặc, mày thư giãn, miệng cười nhẹ
+     2. `vui_tuoi` — mắt có chấm sáng nhẹ, mày nâng, miệng chữ D tươi
+     3. `ngac_nhien` — 2 mắt oval đen đặc + chấm tròn miệng nhỏ (không cần mày)
+     4. `lo_lang` — mắt oval đen đặc, đầu mày nhíu hướng lên, miệng gợn căng nhỏ
+     5. `buon_ba` — mắt oval đen đặc, mày cụp sâu, miệng cong xuống rõ
+     6. `tuc_gian` — mắt oval đen đặc, mày chữ V sắc, miệng mím chặt
+     7. `nghi_ngo` — mắt oval đen đặc, 1 mày nhướng, 1 mày ngang, miệng lệch nhẹ
+     8. `hao_hung` — mắt to có chấm sáng nhẹ, mày nâng cao, miệng cười mở
+   - **2 mặt cao trào chuẩn @Gneef:**
+     9. `hoang_hot` — 2 mắt tròn trắng to sát nhau, đồng tử chấm nhỏ, nếp nhăn thâm dưới mắt, miệng mím cong căng xuống
+     10. `het_quyet_tam` — mắt đen + mày chữ V + miệng há chữ D úp ngược nền trắng viền đen dày
+   - **Đúng 1 biểu cảm twist đỉnh điểm:**
+     11. `soc_cuc_dai` — mắt trợn trắng chiếm ~50% ngang mặt + nếp nhăn dưới mắt + miệng há cực đại lộ cả hàm răng trên/dưới và lưỡi — **CHỈ dùng tối đa 1 lần (0.5 giây)/tập**.
    - **Luật diễn xuất cơ thể:** động tác gọn, dứt khoát (nghiêng đầu 8–15°, chỉ tay, ôm ngực, lùi 1 bước, giơ đạo cụ ngang ngực), **đúng 1 hành động vật lý cụ thể cho mỗi câu thoại**.
    - **CẤM TUYỆT ĐỐI** quờ quạng lố bịch và hiệu ứng comic 2D bay lơ lửng (giọt mồ hôi xanh, đám mây, dấu chấm hỏi, gân đỏ).
 
@@ -67,12 +71,14 @@ Làm việc với chủ kênh bằng **tiếng Việt**. Đây là bộ luật d
   3. **Cửa 3 (Bản Final):** render cuối **`1080x1920 @ 8 samples`**, hậu kỳ ghép âm thanh `-15 LUFS` và phụ đề chuẩn @Gneef.
 
 ## 5. Cấu trúc module lõi & Dàn 21 nhân vật
-- `scripts/vai_gneef.py`: sinh bộ texture 1024×1024 + bump map nhẹ vào `assets/textures_gneef/` và gắn vật liệu chuẩn Blender 5.3.
-- `scripts/anh_sang_gneef.py`: 2 preset ánh sáng `ban_ngay_gneef` và `bao_bang_dem_gneef`.
-- `scripts/bieu_cam_gneef.py`: sinh 9 texture mặt 1024×1024 sắc nét vào `assets/faces_gneef/` (8 biểu cảm sạch + 1 `soc_cuc_dai`) và hàm gắn/đổi mặt ôm khối trụ đầu (`roughness = 0.35`).
-- `scripts/nhan_vat_gneef.py` + `cast_library/cast_index.json`: 21 nhân vật (`ruoi` + `nam_01..10` + `nu_01..10`), chuẩn R6 Blocky `1 stud = 0.35m`, giữ nguyên 10 kiểu tóc nữ nhiều lớp, mặc định dùng vật liệu vải từ `vai_gneef.py` và 9 mặt từ `bieu_cam_gneef.py`.
-- `scripts/the_gioi_gneef.py`: dựng phố ngoại ô Roblox tươi sáng, hàng rào/phào trắng, vòng chân trời 360° Zero Void, phòng nội thất gọn hỗ trợ `top_down` cắt mái, và đạo cụ phóng to +15–25%.
-- `scripts/ghep_final.py`: ghép video 9:16 `24fps`, phụ đề @Gneef 1–2 chữ ở vị trí 65–70% chiều cao, chuẩn hóa âm thanh `-15 LUFS`.
+- `scripts/vai_gneef.py`: sinh 13 bộ texture 1024×1024 + bump map nhẹ (`Object` UV + `BOX` projection) vào `assets/textures_gneef/`.
+- `scripts/anh_sang_gneef.py`: 2 preset `ban_ngay_gneef` và `bao_bang_dem_gneef` + `gan_den_fill_theo_camera()`.
+- `scripts/bieu_cam_gneef.py`: sinh 11 texture mặt 1024×1024 sắc nét vào `assets/faces_gneef/` (8 mặt sạch + 2 cao trào + 1 `soc_cuc_dai`).
+- `scripts/nhan_vat_gneef.py` + `cast_library/cast_index.json`: 21 nhân vật (`ruoi` + `nam_01..10` + `nu_01..10`), chuẩn R6 Blocky 40:40:20 (`1 stud = 0.35m`), 10 kiểu tóc nữ nhiều lớp, `tay_ao` (`dai`/`ngan`), giày + đế, phụ kiện chính.
+- `scripts/the_gioi_gneef.py`: phố ngoại ô Roblox tươi sáng, cửa R6 `1.55×2.55m`, cửa sổ `+` 4 ô, trần `3.8m`, hành lang `3.5m` thảm đỏ `1.6m`, đường phố `tao_duong_pho_gneef()`, vòng 360° Zero Void `6.5–9.0m`.
+- `scripts/camera_gneef.py`: khóa `use_dof = False`, 5 cự ly (`close_75`, `medium_two_shot`, `wide_street`, `insert_prop`, `top_down`).
+- `scripts/ghep_final.py`: ghép video 9:16 `24fps` (`1080x1920` hoặc `--draft` `360x640`), phụ đề @Gneef 1–2 chữ ở vị trí 65–70%, âm thanh `-15 LUFS`.
+- `scripts/kiem_tra_dna_gneef.py`: kiểm tra tự động 5 hạng mục + test dựng thực tế trong headless Blender 5.3.
 
 ## 6. Bảo mật Repo Public
 - Repo GitHub ở chế độ **Public**.
