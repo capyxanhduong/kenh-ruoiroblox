@@ -4,6 +4,8 @@
 - `ban_ngay_gneef`: trời xanh tươi sáng trong, nắng ấm sạch, front fill mềm chiếu thẳng mặt.
 - `bao_bang_dem_gneef`: cảnh đêm / bão tuyết lạnh sắc nét nhưng mặt nhân vật VẪN sáng rõ,
   không bao giờ bị tối/bẩn nhờ front fill mềm + bounce băng sạch.
+- `gan_den_fill_theo_camera(cam_obj, preset)`: gắn đèn `Gneef_FrontFill` mềm đi theo trục
+  nhìn của camera đang kích hoạt để mọi góc quay 360° trên phố đều sáng mặt 100%.
 
 Quy tắc bắt buộc:
 - Engine: EEVEE
@@ -131,6 +133,37 @@ def _cai_world_sky(scene, top_color: Tuple[float, float, float], horizon_color: 
     links.new(bg.outputs["Background"], out.inputs["Surface"])
 
 
+def gan_den_fill_theo_camera(cam_obj, preset: str = "ban_ngay_gneef"):
+    """Gắn đèn `Gneef_FrontFill` mềm (không đổ bóng) đi theo trục nhìn của camera.
+
+    Giúp mặt nhân vật luôn sáng trong 100% dù camera quay bất kỳ hướng nào trên phố.
+    """
+    import bpy
+
+    scene = bpy.context.scene
+    for obj in list(scene.objects):
+        if obj.type == "LIGHT" and obj.name == "Gneef_FrontFill":
+            bpy.data.objects.remove(obj, do_unlink=True)
+
+    is_night = preset == "bao_bang_dem_gneef"
+    ldata = bpy.data.lights.new(name="Gneef_FrontFill", type="AREA")
+    ldata.shape = "RECTANGLE"
+    ldata.size = 3.2
+    ldata.size_y = 2.4
+    ldata.color = (1.0, 0.96, 0.92) if is_night else (1.0, 0.99, 0.97)
+    ldata.energy = 150.0 if is_night else 115.0
+    if hasattr(ldata, "use_shadow"):
+        ldata.use_shadow = False
+
+    light_obj = bpy.data.objects.new(name="Gneef_FrontFill", object_data=ldata)
+    scene.collection.objects.link(light_obj)
+    light_obj.parent = cam_obj
+    # Đặt ngay phía trên-trước ống kính và chiếu dọc theo trục -Z của camera
+    light_obj.location = (0.0, 0.35, -0.25)
+    light_obj.rotation_euler = (0.0, 0.0, 0.0)
+    return light_obj
+
+
 def ban_ngay_gneef(scene=None, target: Tuple[float, float, float] = (0.0, 0.0, 1.4)) -> dict:
     """Preset 1: Ban ngày sáng trong, trời xanh tươi, mặt nhân vật sáng sạch."""
     import bpy
@@ -149,7 +182,6 @@ def ban_ngay_gneef(scene=None, target: Tuple[float, float, float] = (0.0, 0.0, 1
     )
 
     tx, ty, tz = target
-    # Nắng chính sạch, góc chếch 35 độ tạo khối rõ
     _tao_den(
         scene,
         "Gneef_KeySun",
@@ -160,7 +192,6 @@ def ban_ngay_gneef(scene=None, target: Tuple[float, float, float] = (0.0, 0.0, 1
         energy=3.2,
         use_shadow=True,
     )
-    # Front fill mềm chiếu thẳng mặt (không bóng gắt -> mặt không bao giờ bị tối/bẩn)
     _tao_den(
         scene,
         "Gneef_FrontFill",
@@ -172,7 +203,6 @@ def ban_ngay_gneef(scene=None, target: Tuple[float, float, float] = (0.0, 0.0, 1
         size=3.6,
         use_shadow=False,
     )
-    # Đèn viền tách tóc & vai khỏi nền
     _tao_den(
         scene,
         "Gneef_RimLight",
@@ -206,7 +236,6 @@ def bao_bang_dem_gneef(scene=None, target: Tuple[float, float, float] = (0.0, 0.
     )
 
     tx, ty, tz = target
-    # Ánh trăng / bão tuyết xanh mát từ trên xuống
     _tao_den(
         scene,
         "Gneef_KeyMoon",
@@ -217,7 +246,6 @@ def bao_bang_dem_gneef(scene=None, target: Tuple[float, float, float] = (0.0, 0.
         energy=2.2,
         use_shadow=True,
     )
-    # Front fill ấm nhẹ chiếu thẳng mặt giữ màu da #FFE0B2 trong trẻo dù cảnh đêm/bão tuyết
     _tao_den(
         scene,
         "Gneef_FrontFill",
@@ -229,7 +257,6 @@ def bao_bang_dem_gneef(scene=None, target: Tuple[float, float, float] = (0.0, 0.
         size=3.8,
         use_shadow=False,
     )
-    # Bounce tuyết từ dưới hắt lên nhẹ
     _tao_den(
         scene,
         "Gneef_SnowBounce",
@@ -241,7 +268,6 @@ def bao_bang_dem_gneef(scene=None, target: Tuple[float, float, float] = (0.0, 0.
         size=4.0,
         use_shadow=False,
     )
-    # Rim lạnh tách nhân vật khỏi nền đêm
     _tao_den(
         scene,
         "Gneef_RimIce",

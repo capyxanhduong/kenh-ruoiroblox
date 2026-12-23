@@ -1,4 +1,4 @@
-"""Hậu kỳ 1 lệnh chuẩn DNA @Gneef: 1080x1920 (9:16), 24fps, phụ đề 1-2 chữ, -15 LUFS.
+"""Hậu kỳ 1 lệnh chuẩn DNA @Gneef: 1080x1920 (hoặc --draft 360x640), 24fps, phụ đề 1-2 chữ, -15 LUFS.
 
 Hỗ trợ đầu vào là file video (.mp4) hoặc chuỗi ảnh render từ Blender 5.3 (vd: frame_%04d.png).
 
@@ -8,7 +8,7 @@ Phụ đề chuẩn @Gneef (`--srt`):
 
 Ví dụ:
     python scripts/ghep_final.py render_raw.mp4 --voice voice.mp3 --music nhac.mp3 --srt sub.srt --name tap01
-    python scripts/ghep_final.py out_frames/frame_%04d.png --voice voice.mp3 --name tap01
+    python scripts/ghep_final.py out_frames/frame_%04d.png --voice voice.mp3 --draft --name tap01_nhap
 Video ra: C:\\Projects\\kenh-ruoiroblox-out\\<name>.mp4
 """
 from __future__ import annotations
@@ -16,15 +16,16 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
 from typing import List, Tuple
 
 OUT_DIR = Path(__file__).resolve().parents[1].parent / "kenh-ruoiroblox-out"
-RES_W, RES_H = 1080, 1920
+FINAL_RES = (1080, 1920)
+DRAFT_RES = (360, 640)
 FPS_OUT = 24
-SUB_POS_Y = int(RES_H * 0.675)  # 67.5% từ trên xuống (nằm đúng dải 65-70% chuẩn @Gneef)
 
 
 def has_audio(path: Path) -> bool:
@@ -97,22 +98,28 @@ def doc_srt_thanh_cum(srt_path: Path) -> List[Tuple[float, float, str]]:
     return events
 
 
-def tao_file_ass_gneef(srt_path: Path, ass_path: Path) -> Path:
+def tao_file_ass_gneef(srt_path: Path, ass_path: Path, res_w: int = 1080, res_h: int = 1920) -> Path:
     """Sinh file .ass chuẩn @Gneef: 1-2 chữ, trắng siêu đậm, viền đen dày, vị trí 67.5%."""
     events = doc_srt_thanh_cum(srt_path)
+    sub_pos_y = int(res_h * 0.675)
+    scale = res_w / 1080.0
+    font_size = max(24, int(round(102 * scale)))
+    outline = max(3, int(round(10 * scale)))
+    shadow = max(1, int(round(3 * scale)))
+
     header = (
         "[Script Info]\n"
         "ScriptType: v4.00+\n"
-        f"PlayResX: {RES_W}\n"
-        f"PlayResY: {RES_H}\n"
+        f"PlayResX: {res_w}\n"
+        f"PlayResY: {res_h}\n"
         "WrapStyle: 2\n"
         "ScaledBorderAndShadow: yes\n\n"
         "[V4+ Styles]\n"
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
         "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
         "Alignment, MarginL, MarginR, MarginV, Encoding\n"
-        "Style: GneefSub,Arial Black,102,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,"
-        "-1,0,0,0,100,100,0,0,1,10,3,5,40,40,40,1\n\n"
+        f"Style: GneefSub,Arial Black,{font_size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,"
+        f"-1,0,0,0,100,100,0,0,1,{outline},{shadow},5,20,20,20,1\n\n"
         "[Events]\n"
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
     )
@@ -121,7 +128,7 @@ def tao_file_ass_gneef(srt_path: Path, ass_path: Path) -> Path:
         safe = txt.replace("{", "(").replace("}", ")")
         lines.append(
             f"Dialogue: 0,{_fmt_ass_time(t0)},{_fmt_ass_time(t1)},GneefSub,,0,0,0,,"
-            f"{{\\an5\\pos({RES_W // 2},{SUB_POS_Y})}}{safe}\n"
+            f"{{\\an5\\pos({res_w // 2},{sub_pos_y})}}{safe}\n"
         )
     ass_path.write_text("".join(lines), encoding="utf-8")
     return ass_path
@@ -142,59 +149,69 @@ def main() -> None:
     ap.add_argument("--name", help="Tên file xuất (mặc định theo tên input)")
     ap.add_argument("--fps", type=int, default=FPS_OUT, help="FPS đầu vào khi dùng chuỗi ảnh (mặc định 24)")
     ap.add_argument("--duration", type=float, help="Giới hạn thời lượng xuất (giây)")
+    ap.add_argument("--draft", action="store_true", help="Xuất bản nháp Cửa 2 (360x640) thay vì 1080x1920")
     args = ap.parse_args()
 
-    cmd = ["ffmpeg", "-y", "-v", "error"]
-    if "%" in str(args.video):
-        cmd += ["-framerate", str(args.fps)]
-    cmd += ["-i", str(args.video)]
+    res_w, res_h = DRAFT_RES if args.draft else FINAL_RES
+    tmp_dir: Path | None = None
+    try:
+        cmd = ["ffmpeg", "-y", "-v", "error"]
+        if "%" in str(args.video):
+            cmd += ["-framerate", str(args.fps)]
+        cmd += ["-i", str(args.video)]
 
-    v_chain = (
-        f"[0:v]scale={RES_W}:{RES_H}:force_original_aspect_ratio=increase,"
-        f"crop={RES_W}:{RES_H},fps={FPS_OUT},setsar=1"
-    )
+        v_chain = (
+            f"[0:v]scale={res_w}:{res_h}:force_original_aspect_ratio=increase,"
+            f"crop={res_w}:{res_h},fps={FPS_OUT},setsar=1"
+        )
 
-    tmp_ass: Path | None = None
-    if args.srt:
-        tmp_dir = Path(tempfile.mkdtemp(prefix="gneef_sub_"))
-        tmp_ass = tao_file_ass_gneef(args.srt, tmp_dir / "gneef.ass")
-        v_chain += f",ass='{_escape_ffmpeg_path(tmp_ass)}'"
-    v_chain += "[v]"
+        if args.srt:
+            tmp_dir = Path(tempfile.mkdtemp(prefix="gneef_sub_"))
+            tmp_ass = tao_file_ass_gneef(args.srt, tmp_dir / "gneef.ass", res_w=res_w, res_h=res_h)
+            v_chain += f",ass='{_escape_ffmpeg_path(tmp_ass)}'"
+        v_chain += "[v]"
 
-    audio_in, n = [], 1
-    for path, volume in ((args.voice, 1.0), (args.music, 0.18)):
-        if path:
-            cmd += ["-i", str(path)]
-            audio_in.append(f"[{n}:a]volume={volume}[a{n}]")
-            n += 1
+        audio_in, n = [], 1
+        for path, volume in ((args.voice, 1.0), (args.music, 0.18)):
+            if path:
+                cmd += ["-i", str(path)]
+                audio_in.append(f"[{n}:a]volume={volume}[a{n}]")
+                n += 1
 
-    if audio_in:
-        labels = "".join(f"[a{i}]" for i in range(1, n))
-        audio = ";".join(audio_in) + f";{labels}amix=inputs={n - 1}:duration=longest:normalize=0,"
-    elif has_audio(args.video):
-        audio = "[0:a]"
-    else:
-        audio = None
+        if audio_in:
+            labels = "".join(f"[a{i}]" for i in range(1, n))
+            audio = ";".join(audio_in) + f";{labels}amix=inputs={n - 1}:duration=longest:normalize=0,"
+        elif has_audio(args.video):
+            audio = "[0:a]"
+        else:
+            audio = None
 
-    graph = v_chain
-    if audio:
-        graph += f";{audio}loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000,apad[a]"
+        graph = v_chain
+        if audio:
+            graph += f";{audio}loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000,apad[a]"
 
-    cmd += ["-filter_complex", graph, "-map", "[v]"]
-    if audio:
-        cmd += ["-map", "[a]", "-c:a", "aac", "-b:a", "192k", "-shortest"]
-    if args.duration:
-        cmd += ["-t", str(args.duration)]
+        cmd += ["-filter_complex", graph, "-map", "[v]"]
+        if audio:
+            cmd += ["-map", "[a]", "-c:a", "aac", "-b:a", "192k", "-shortest"]
+        if args.duration:
+            cmd += ["-t", str(args.duration)]
 
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    out_name = args.name or (args.video.stem if "%" not in str(args.video) else "gneef_final")
-    out = OUT_DIR / f"{out_name}.mp4"
-    cmd += [
-        "-c:v", "libx264", "-crf", "18", "-preset", "medium",
-        "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out),
-    ]
-    subprocess.run(cmd, check=True)
-    print(f"OK @Gneef final ({RES_W}x{RES_H} @ {FPS_OUT}fps, -15 LUFS) -> {out}")
+        OUT_DIR.mkdir(parents=True, exist_ok=True)
+        default_name = args.video.stem if "%" not in str(args.video) else "gneef_final"
+        if args.draft and not args.name:
+            default_name += "_draft"
+        out = OUT_DIR / f"{args.name or default_name}.mp4"
+        cmd += [
+            "-c:v", "libx264", "-crf", "22" if args.draft else "18",
+            "-preset", "veryfast" if args.draft else "medium",
+            "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out),
+        ]
+        subprocess.run(cmd, check=True)
+        mode = "DRAFT" if args.draft else "FINAL"
+        print(f"OK @Gneef {mode} ({res_w}x{res_h} @ {FPS_OUT}fps, -15 LUFS) -> {out}")
+    finally:
+        if tmp_dir and tmp_dir.exists():
+            shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
 if __name__ == "__main__":
