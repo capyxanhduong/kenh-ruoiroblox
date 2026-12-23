@@ -4,11 +4,7 @@ Tài liệu tóm tắt quy trình chạy thực tế theo luật trong `CLAUDE.m
 
 ## 1. Chuẩn bị môi trường (1 lần)
 - Cài **Blender 5.3** (`blender -b`) và **Python 3.12+** có sẵn `Pillow` (`pip install pillow`) + `ffmpeg`.
-- Sinh trước hoặc để tự động sinh bộ texture vải & bề mặt 1024×1024:
-  ```powershell
-  python scripts/vai_gneef.py
-  ```
-  Texture được lưu tại cache cục bộ `assets/textures_gneef/` (đã ignore trong `.gitignore`).
+- Vật liệu vải và bề mặt dùng ảnh PBR thật qua `scripts/pbr_that.py`, bộ ảnh khai báo trong `assets/pbr_polyhaven/bo.json`. Ảnh tải về không commit vào repo.
 
 ## 2. Quy trình cho mỗi tập (3 cổng duyệt bắt buộc)
 
