@@ -2,6 +2,9 @@
 
 Làm việc với chủ kênh bằng **tiếng Việt**. Đây là bộ luật duy nhất và cố định cho mọi tập phim và mọi phiên làm việc trong repo này.
 
+## 0. Nhân vật Ruồi (chốt 2026-12-23, THAY mọi mô tả Ruồi bên dưới)
+Đọc `quy-trinh/ruoi-thong-so.md` trước khi dựng Ruồi. Dựng bằng `scripts/ruoi_gneef.py` (`tao_ruoi`, `dat_tu_the`, `doi_mat`), không dùng Ruồi trong `nhan_vat_gneef.py`.
+
 ## 1. Benchmark & Công cụ duy nhất
 - **Benchmark duy nhất:** **@Gneef**.
 - **Kho 3 video mẫu chuẩn @Gneef:** https://drive.google.com/drive/folders/1lpwi5pY45Fczxmrkb0Q1WnrV_ReUcva0

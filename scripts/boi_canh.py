@@ -1,0 +1,586 @@
+"""Bước 2: bối cảnh 1 (phòng ban ngày ấm) và bối cảnh 2 (phòng ngủ ban đêm có Mẹ ngủ).
+
+Gỗ: ảnh PBR bamboo_veneer nhuộm màu. Vải: hessian_230 (`ruoi_gneef.vai`). Vữa: nhiễu + bump.
+Máy nhìn theo +Y, tường sau ở +Y. Mọi khối đều bo cạnh.
+"""
+from __future__ import annotations
+
+import math
+import random
+
+import bmesh
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+
+import pbr_that as P
+import ruoi_gneef as R
+import so_nguc_gneef as S
+import toc_ruoi as T
+
+V = Vector
+hop, ong, nhua = R.hop, R.ong, R.nhua
+
+
+# ---------------------------------------------------------------- vật liệu
+def go(ten, hexc, nham=(0.42, 0.52), tile=0.9):
+    """Gỗ PBR: vân + pháp tuyến từ ảnh thật, màu trung bình đúng bằng hexc."""
+    if ten in bpy.data.materials:
+        return bpy.data.materials[ten]
+    m, N = P._moi(ten)
+    a = P._bo(N, "bamboo_veneer", tile)
+    im = P._anh("bamboo_veneer", "mau")
+    px = np.empty(len(im.pixels), dtype=np.float32)
+    im.pixels.foreach_get(px)
+    tb = float(np.mean((px.reshape(-1, 4)[:, :3] ** 2.2) @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)))
+    he = N.toan("DIVIDE", N("ShaderNodeRGBToBW", {0: a["mau"]}).outputs[0], tb)
+    he = N.toan("MAXIMUM", N.toan("MULTIPLY_ADD", N.toan("SUBTRACT", he, 1.0), 2.2, 1.0), 0.45)      # tăng tương phản vân
+    rd = N("ShaderNodeObjectInfo").outputs["Random"]
+    he = N.toan("MULTIPLY", he, N.khoang(rd, 0, 1, 0.80, 1.18))                                      # mỗi thanh một sắc độ
+    c = N.mau("MULTIPLY", 1.0, P.lin(hexc), N("ShaderNodeCombineColor", {0: he, 1: he, 2: he}).outputs[0])
+    n = N("ShaderNodeNormalMap", {0: 0.8, 1: a["nor"]}, uv_map="UVMet").outputs[0]
+    n = N("ShaderNodeBump", {"Strength": 0.35, "Distance": 0.004, "Height": a["cao"], "Normal": n}).outputs[0]
+    P._ket(N, c, N.khoang(a["nham"], 0.2, 0.8, *nham), 0.35, n)
+    return m
+
+
+def vua(ten, hexc, rough=0.85):
+    """Vữa sơn: loang nhẹ + hạt nhỏ nổi."""
+    if ten in bpy.data.materials:
+        return bpy.data.materials[ten]
+    m, N = P._moi(ten)
+    pos = N("ShaderNodeNewGeometry").outputs["Position"]
+    loang = N("ShaderNodeTexNoise", {"Vector": pos, "Scale": 1.3, "Detail": 4.0}).outputs[0]
+    hat = N("ShaderNodeTexNoise", {"Vector": pos, "Scale": 55.0, "Detail": 3.0}).outputs[0]
+    k = N.khoang(loang, 0.3, 0.7, 0.93, 1.05)
+    c = N.mau("MULTIPLY", 1.0, P.lin(hexc), N("ShaderNodeCombineColor", {0: k, 1: k, 2: k}).outputs[0])
+    n = N("ShaderNodeBump", {"Strength": 0.5, "Distance": 0.006, "Height": hat}).outputs[0]
+    P._ket(N, c, rough, 0.2, n)
+    return m
+
+
+def vai(ten, hexc, tile=0.17):
+    return R.vai(ten, [(-100, hexc, True), (-99, hexc, True)], tile)
+
+
+def phat(ten, hexc, manh):
+    return S._phat(ten, hexc, manh)
+
+
+def kinh_trong(ten, alpha=0.08):
+    if ten in bpy.data.materials:
+        return bpy.data.materials[ten]
+    m = nhua(ten, "#DDF0FF", 0.04, 0.9)
+    m.surface_render_method = "BLENDED"
+    m.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = alpha
+    return m
+
+
+# ---------------------------------------------------------------- khối
+def col_cua(ten):
+    c = bpy.data.collections.new(ten)
+    bpy.context.scene.collection.children.link(c)
+    return c
+
+
+def khoi(ten, tam, kt, mat, col, bevel=0.008, truc=None, xoay=None):
+    o = hop(ten, tam, kt, mat, col, bevel, xoay=xoay)
+    if mat.get("pbr_that"):
+        P.uv_met(o, truc=truc)
+    return o
+
+
+def lang_tru(ten, da_giac, y0, y1, mat, col, bevel=0.0):
+    """Đa giác trong mặt XZ, đùn theo Y."""
+    bm = bmesh.new()
+    a = [bm.verts.new((x, y0, z)) for x, z in da_giac]
+    b = [bm.verts.new((x, y1, z)) for x, z in da_giac]
+    n = len(a)
+    bm.faces.new(a)
+    bm.faces.new(b[::-1])
+    for i in range(n):
+        bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
+    if bevel:
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=bevel, segments=2, profile=0.5, affect="EDGES")
+    o = R._obj(ten, bm, [mat], col, smooth=bool(bevel))
+    if mat.get("pbr_that"):
+        P.uv_met(o)
+    return o
+
+
+def mem(o, muc=2):
+    md = o.modifiers.new("mem", "SUBSURF")
+    md.levels = md.render_levels = muc
+    for p in o.data.polygons:
+        p.use_smooth = True
+    for e in o.data.edges:
+        e.use_edge_sharp = False
+    return o
+
+
+def dat(ds, M):
+    """Đưa cả nhóm vật (dựng ở gốc) tới vị trí M."""
+    bpy.context.view_layer.update()
+    for o in ds:
+        o.matrix_world = M @ o.matrix_world
+    bpy.context.view_layer.update()
+
+
+# ---------------------------------------------------------------- phòng
+def san_van(col, rong, sau, mat, nen, seed=3):
+    rd = random.Random(seed)
+    khoi("san_nen", (0, 0, -0.03), (rong, sau, 0.04), nen, col, 0.0)
+    w, khe = 0.17, 0.004
+    n = int(rong / w) + 1
+    for i in range(n):
+        x = -rong / 2 + w * (i + 0.5)
+        y = -sau / 2 - rd.uniform(0, 0.9)
+        while y < sau / 2:
+            L = rd.uniform(0.8, 1.7)
+            a, b = max(y, -sau / 2), min(y + L, sau / 2)
+            if b - a > 0.03:
+                khoi(f"van_{i}_{y:.2f}", (x, (a + b) / 2, -0.012), (w - khe, b - a - khe, 0.024), mat, col, 0.004, truc=1)
+            y += L
+
+
+def tuong_co_lo(col, rong, cao, y, lo, mat, day=0.2):
+    """Tường sau có lỗ. lo = (tâm x, z đáy, rộng, z chân vòm hoặc đỉnh, vòm?)."""
+    cx, z0, w, z1, vom = lo
+    x0, x1 = cx - w / 2, cx + w / 2
+    for ds in ([(-rong / 2, 0), (x0, 0), (x0, cao), (-rong / 2, cao)], [(x1, 0), (rong / 2, 0), (rong / 2, cao), (x1, cao)],
+               [(x0, 0), (x1, 0), (x1, z0), (x0, z0)]):
+        lang_tru("tuong", ds, y, y + day, mat, col)
+    n = 48 if vom else 1
+    r = w / 2
+    dinh = lambda x: z1 + (math.sqrt(max(0.0, r * r - (x - cx) ** 2)) if vom else 0.0)
+    for i in range(n):
+        xa, xb = x0 + w * i / n, x0 + w * (i + 1) / n
+        lang_tru("tuong_vom", [(xa, dinh(xa)), (xb, dinh(xb)), (xb, cao), (xa, cao)], y, y + day, mat, col)
+    return dinh
+
+
+def phong(col, rong, sau, cao, tuong, chan, lo):
+    y = sau / 2
+    dinh = tuong_co_lo(col, rong, cao, y, lo, tuong)
+    for s in (-1, 1):
+        khoi("tuong_ben", (s * (rong / 2 + 0.1), 0, cao / 2), (0.2, sau, cao), tuong, col, 0.0)
+        khoi("chan_ben", (s * (rong / 2 - 0.012), 0, 0.07), (0.024, sau, 0.14), chan, col, 0.008)
+    khoi("tuong_truoc", (0, -y - 0.1, cao / 2), (rong, 0.2, cao), tuong, col, 0.0)
+    khoi("tran", (0, 0, cao + 0.1), (rong, sau, 0.2), tuong, col, 0.0)
+    khoi("chan_sau", (0, y - 0.012, 0.07), (rong, 0.024, 0.14), chan, col, 0.008)
+    khoi("chan_sau_go", (0, y - 0.018, 0.147), (rong, 0.036, 0.016), chan, col, 0.005)
+    return dinh
+
+
+def khung_cua(col, lo, y, mat, dinh, nan_x, nan_z):
+    cx, z0, w, z1, vom = lo
+    x0, x1, r = cx - w / 2, cx + w / 2, w / 2
+    for x in (x0 + 0.035, x1 - 0.035):
+        khoi("khung_dung", (x, y + 0.06, (z0 + z1) / 2), (0.075, 0.12, z1 - z0), mat, col, 0.012)
+    khoi("be_cua", (cx, y + 0.01, z0 + 0.02), (w + 0.16, 0.24, 0.055), mat, col, 0.014)
+    if vom:
+        n = 40
+        for i in range(n):
+            a, b = math.pi * i / n, math.pi * (i + 1) / n
+            q = [(cx + rr * math.cos(t), z1 + rr * math.sin(t)) for rr, t in ((r, a), (r, b), (r - 0.075, b), (r - 0.075, a))]
+            lang_tru("khung_vom", q, y, y + 0.12, mat, col)
+        khoi("nan_chan_vom", (cx, y + 0.075, z1), (w - 0.08, 0.045, 0.045), mat, col, 0.008)
+    else:
+        khoi("khung_tren", (cx, y + 0.06, z1 - 0.035), (w, 0.12, 0.075), mat, col, 0.012)
+    for dx in nan_x:
+        top = (dinh(cx + dx) - 0.05) if vom else z1 - 0.05
+        khoi("nan_dung", (cx + dx, y + 0.075, (z0 + top) / 2), (0.034, 0.04, top - z0), mat, col, 0.006)
+    for z in nan_z:
+        khoi("nan_ngang", (cx, y + 0.075, z), (w - 0.08, 0.04, 0.032), mat, col, 0.006)
+    g = lang_tru("kinh", [(x0, z0), (x1, z0), (x1, z1)] + [(cx + r * math.cos(t), z1 + r * math.sin(t)) for t in (math.pi * i / 40 for i in range(1, 40)) if vom]
+                 + [(x0, z1)], y + 0.098, y + 0.102, kinh_trong("Kinh_Cua", 0.05), col)
+    g.visible_shadow = False
+
+
+def troi_ngoai(col, lo, y, duoi, tren, manh):
+    cx, z0, w, z1, _ = lo
+    m, N = P._moi("Troi_Ngoai")
+    z = N("ShaderNodeSeparateXYZ", {0: N("ShaderNodeNewGeometry").outputs["Position"]}).outputs[2]
+    c = N.dai(N.khoang(z, z0, z1 + 0.6, 0, 1), (0.0, P.lin(duoi)), (0.75, P.lin(tren)))
+    e = N("ShaderNodeEmission", {0: c, 1: manh})
+    N("ShaderNodeOutputMaterial", {0: e.outputs[0]})
+    o = lang_tru("troi", [(cx - w, 0.0), (cx + w, 0.0), (cx + w, z1 + 1.4), (cx - w, z1 + 1.4)], y + 0.55, y + 0.56, m, col)
+    o.visible_shadow = False
+
+
+def rem(col, x_ngoai, chieu, y, z_tren, rong, mat, cao_buoc=1.15):
+    """Rèm xếp li, vén sang bên. chieu = +1 nếu rèm nằm bên phải mép ngoài (rèm trái)."""
+    nx, nz = 90, 46
+    bm = bmesh.new()
+    vs = []
+    for j in range(nz + 1):
+        z = 0.06 + (z_tren - 0.06) * j / nz
+        if z > cao_buoc:
+            k = (z - cao_buoc) / (z_tren - cao_buoc)
+            w = rong * (0.42 + 0.58 * k ** 1.6)
+        else:
+            w = rong * (0.42 + 0.20 * ((cao_buoc - z) / cao_buoc) ** 0.7)
+        sau = 0.045 + 0.030 * (w / rong)
+        vs.append([bm.verts.new((x_ngoai + chieu * w * i / nx, y + sau * math.sin(i / nx * math.tau * 6) + 0.012 * math.sin(i / nx * math.tau * 2.3 + z * 3), z))
+                   for i in range(nx + 1)])
+    for a, b in zip(vs, vs[1:]):
+        for i in range(nx):
+            bm.faces.new((a[i], a[i + 1], b[i + 1], b[i]))
+    o = R._obj("rem", bm, [mat], col, goc_sac=80)
+    P.uv_met(o, truc=2)
+    md = o.modifiers.new("day", "SOLIDIFY")
+    md.thickness = 0.008
+    w = rong * 0.44
+    ong("day_buoc", [(x_ngoai + chieu * w * (0.5 - 0.53 * math.cos(t)), y + 0.095 * math.sin(t), cao_buoc) for t in (math.tau * i / 40 for i in range(40))],
+        0.020, mat_day(mat), col, 8, kin=True)
+
+
+def mat_day(mat):
+    return nhua("Day_Buoc", "#C9A14A", 0.4, 0.4, kim=0.7)
+
+
+def thanh_rem(col, x0, x1, y, z):
+    den = nhua("Thanh_Den", "#17181B", 0.45, 0.4, kim=0.8)
+    ong("thanh", [(x0, y, z), ((x0 + x1) / 2, y, z), (x1, y, z)], 0.018, den, col, 14)
+    for x, s in ((x0, -1), (x1, 1)):
+        ong("num", [(x + s * d, y, z) for d in (0, 0.02, 0.05, 0.075)], lambda t: 0.018 + 0.022 * math.sin(math.pi * t), den, col, 14)
+        khoi("ma_thanh", (x - s * 0.08, y + 0.05, z), (0.025, 0.11, 0.05), den, col, 0.006)
+    for i in range(14):
+        x = x0 + (x1 - x0) * (i + 0.5) / 14
+        if abs(x - (x0 + x1) / 2) < (x1 - x0) * 0.22:
+            continue
+        ong("khoen", [(x, y + 0.027 * math.cos(t), z + 0.027 * math.sin(t)) for t in (math.tau * k / 20 for k in range(20))], 0.005, den, col, 6, kin=True)
+
+
+# ---------------------------------------------------------------- nội thất
+def ban(col, mat, rong=1.15, sau=0.60, cao=0.70):
+    ds = [khoi("mat_ban", (0, 0, cao - 0.025), (rong, sau, 0.05), mat, col, 0.010, truc=0)]
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            ds.append(khoi("chan_ban", (sx * (rong / 2 - 0.06), sy * (sau / 2 - 0.06), (cao - 0.05) / 2), (0.065, 0.065, cao - 0.05), mat, col, 0.010, truc=2))
+    for sy in (-1, 1):
+        ds.append(khoi("diem_ban", (0, sy * (sau / 2 - 0.06), cao - 0.10), (rong - 0.18, 0.028, 0.095), mat, col, 0.006, truc=0))
+    return ds
+
+
+def ghe(col, mat, cao=0.525):
+    """Ghế tựa, mặt trước quay -Y."""
+    ds = [khoi("mat_ghe", (0, 0.015, cao - 0.028), (0.50, 0.44, 0.056), mat, col, 0.012, truc=0)]
+    for sx in (-1, 1):
+        ds.append(khoi("chan_truoc", (sx * 0.20, -0.16, (cao - 0.056) / 2), (0.055, 0.055, cao - 0.056), mat, col, 0.010, truc=2))
+        ds.append(khoi("chan_sau", (sx * 0.20, 0.225, (cao + 0.50) / 2), (0.055, 0.055, cao + 0.50), mat, col, 0.012, truc=2))
+    for z, h in ((cao + 0.44, 0.10), (cao + 0.24, 0.06)):
+        ds.append(khoi("tua", (0, 0.228, z), (0.36, 0.030, h), mat, col, 0.010, truc=0))
+    return ds
+
+
+def sach_va_coc(col, x, y, z):
+    rd = random.Random(5)
+    giay = nhua("Giay_Trang", "#EFE9DC", 0.8, 0.1)
+    cao = z
+    for i, mau in enumerate(("#2F5D8C", "#C4763B", "#4E7A52")):
+        h, g = 0.034 + 0.008 * rd.random(), rd.uniform(-9, 9)
+        q = Matrix.Rotation(math.radians(g), 4, "Z")
+        bia = nhua(f"Bia_{i}", mau, 0.55, 0.25)
+        khoi("ruot", (x + 0.006, y, cao + h / 2), (0.205, 0.265, h - 0.010), giay, col, 0.003, xoay=q)
+        for dz in (0.004, h - 0.004):
+            khoi("bia", (x, y, cao + dz), (0.225, 0.285, 0.008), bia, col, 0.003, xoay=q)
+        khoi("gay", ((V((x, y, cao + h / 2)) + q @ V((-0.108, 0, 0)))[:]), (0.012, 0.285, h), bia, col, 0.004, xoay=q)
+        cao += h
+    cx, cy = x - 0.26, y - 0.10
+    thuy = kinh_trong("Coc_ThuyTinh", 0.22)
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=False, segments=32, radius1=0.038, radius2=0.047, depth=0.12, matrix=Matrix.Translation((cx, cy, z + 0.062)))
+    R._obj("coc", bm, [thuy], col).visible_shadow = False
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=32, radius1=0.035, radius2=0.040, depth=0.065, matrix=Matrix.Translation((cx, cy, z + 0.036)))
+    n = R._obj("nuoc", bm, [kinh_trong("Coc_Nuoc", 0.35)], col)
+    n.visible_shadow = False
+    ong("mieng_coc", [(cx + 0.047 * math.cos(t), cy + 0.047 * math.sin(t), z + 0.122) for t in (math.tau * i / 32 for i in range(32))], 0.0028, nhua("Coc_Mieng", "#E6F4FF", 0.05, 1.0), col, 6, kin=True)
+
+
+def chu(ten, noi, co, mat, col, vi_tri, rong=None, day=0.0, dam=r"C:\Windows\Fonts\arialbd.ttf"):
+    c = bpy.data.curves.new(ten, "FONT")
+    c.body, c.size, c.align_x, c.align_y = noi, co, "CENTER", "CENTER"
+    c.font = bpy.data.fonts.load(dam, check_existing=True)
+    c.extrude = day
+    c.materials.append(mat)
+    o = bpy.data.objects.new(ten, c)
+    col.objects.link(o)
+    o.location, o.rotation_euler = vi_tri, (math.radians(90), 0, 0)
+    o.visible_shadow = False
+    if rong:
+        bpy.context.view_layer.update()
+        k = min(1.0, rong / o.dimensions.x)
+        o.scale = (k, k, 1)
+    return o
+
+
+def lich_ban(col, M):
+    """Lịch để bàn '3 THÁNG': đế chữ A, gáy lò xo, mặt giấy trắng ngà, dải đỏ."""
+    de = nhua("Lich_De", "#2A2422", 0.55, 0.3)
+    giay = nhua("Lich_Giay", "#F7F2E6", 0.85, 0.05, phat=0.06)
+    do = nhua("Lich_Do", "#C83232", 0.6, 0.15, phat=0.08)
+    muc = nhua("Lich_Muc", "#0E0E10", 0.9, 0.0)
+    lo = nhua("Lich_LoXo", "#C9CDD3", 0.25, 0.5, kim=0.95)
+    W, H, nghieng = 0.40, 0.29, math.radians(16)
+    truoc = Matrix.Rotation(-nghieng, 4, "X")           # đỉnh ngả ra sau
+    cao = H * math.cos(nghieng)
+    lech = H * math.sin(nghieng)
+    mat_truoc = [khoi("de_truoc", (0, 0, H / 2), (W + 0.02, 0.012, H), de, col, 0.004),
+                 khoi("giay", (0, -0.009, H / 2 - 0.006), (W - 0.012, 0.005, H - 0.030), giay, col, 0.002),
+                 khoi("dai_do", (0, -0.0125, H - 0.064), (W - 0.012, 0.003, 0.070), do, col, 0.001),
+                 chu("chu_nho", "ĐẾM NGƯỢC", 0.034, giay, col, (0, -0.0155, H - 0.064)),
+                 chu("chu_lon", "3 THÁNG", 0.12, muc, col, (0, -0.0135, H / 2 - 0.045), W * 0.88, 0.0008, r"C:\Windows\Fonts\ariblk.ttf")]
+    dat(mat_truoc, Matrix.Translation((0, -lech, 0.012)) @ truoc)
+    sau = [khoi("de_sau", (0, 0, H / 2), (W + 0.02, 0.012, H), de, col, 0.004)]
+    dat(sau, Matrix.Translation((0, lech, 0.012)) @ Matrix.Rotation(nghieng, 4, "X"))
+    khac = [khoi("de_day", (0, 0, 0.009), (W + 0.02, 2 * lech + 0.02, 0.018), de, col, 0.005)]
+    for i in range(15):
+        x = -W / 2 + 0.025 + (W - 0.05) * i / 14
+        khac.append(ong(f"loxo_{i}", [(x, 0.017 * math.cos(t), cao + 0.006 + 0.017 * math.sin(t)) for t in (math.tau * k / 18 for k in range(18))], 0.0035, lo, col, 6, kin=True))
+    dat(mat_truoc + sau + khac, M)
+
+
+# ---------------------------------------------------------------- giường, gối, chăn
+def giuong(col, mat_go, x0, x1, y, rong):
+    cx, L = (x0 + x1) / 2, x1 - x0
+    khoi("thanh_giuong", (cx, y, 0.24), (L + 0.08, rong + 0.08, 0.18), mat_go, col, 0.020, truc=0)
+    for sx in (x0, x1):
+        for sy in (-1, 1):
+            khoi("tru", (sx, y + sy * rong / 2, 0.20), (0.11, 0.11, 0.40), mat_go, col, 0.018, truc=2)
+    khoi("dau_giuong", (x0 - 0.06, y, 0.62), (0.09, rong + 0.10, 0.78), mat_go, col, 0.030, truc=1)
+    khoi("chan_giuong", (x1 + 0.06, y, 0.38), (0.08, rong + 0.10, 0.34), mat_go, col, 0.025, truc=1)
+    khoi("dem", (cx, y, 0.43), (L - 0.02, rong - 0.02, 0.22), vai("Dem_Vai", "#C9CCD4", 0.2), col, 0.075)
+
+
+def goi(col, x, y, z):
+    o = khoi("goi", (x, y, z), (0.46, 0.80, 0.19), vai("Goi_Vai", "#D9DCE4", 0.16), col, 0.085)
+    mem(o, 2)
+
+
+def chan_dap(col, x0, x1, y, rong, z_dem, cao_nguoi):
+    """Chăn phủ thân: gồ theo người, rủ xuống hai mép giường, có nếp."""
+    m = vai("Chan_Lam", "#1A3270", 0.19)
+    nx, ny = 70, 60
+    bm = bmesh.new()
+    vs = []
+    nua = rong / 2
+    for i in range(nx + 1):
+        u = i / nx
+        x = x0 + (x1 - x0) * u
+        h = []
+        for j in range(ny + 1):
+            v = -1.20 + 2.40 * j / ny                      # |v| > 1: phần rủ
+            yy = y + max(-1, min(1, v)) * nua
+            ru = max(0.0, abs(v) - 1.0) / 0.20
+            yy += math.copysign(0.035 * min(1, ru * 2), v) if ru else 0.0
+            go_ = cao_nguoi * max(0.0, 1 - (abs(v) / 1.12) ** 10) * (1 - 0.14 * u)
+            nep = 0.010 * math.sin(x * 17 + v * 3) + 0.007 * math.sin(v * 13 - x * 6)
+            z = z_dem + 0.028 + go_ + nep - 0.27 * ru
+            h.append(bm.verts.new((x, yy + (0.01 * math.sin(x * 15) if ru else 0), z)))
+        vs.append(h)
+    for a, b in zip(vs, vs[1:]):
+        for j in range(ny):
+            bm.faces.new((a[j], b[j], b[j + 1], a[j + 1]))
+    o = R._obj("chan", bm, [m], col, goc_sac=80)
+    P.uv_met(o, truc=0)
+    md = o.modifiers.new("day", "SOLIDIFY")
+    md.thickness, md.offset = 0.030, 0.0
+    khoi("gap_chan", (x0 + 0.02, y, z_dem + 0.028 + cao_nguoi * 0.55), (0.12, rong * 0.72, 0.05), vai("Chan_Gap", "#5E76B8", 0.17), col, 0.024)
+
+
+# ---------------------------------------------------------------- Mẹ
+def _toc_me(dau, col):
+    t = T.Toc(dau, 31)
+    t.nham, t.rang = True, 0.0
+    t.vom(tran=0.60, mai=-0.55, gay=-0.80, ben=0.09, dinh=0.15, sau=0.13, mep=0.03, n=96, m=20)
+    for s in (-1, 1):                                     # hai suối tóc mượt ôm má, xuống quá vai
+        g = [(s * 0.55, 0.62, 0.92), (s * 1.16, 0.42, 0.25), (s * 1.20, 0.22, -0.65), (s * 1.34, 0.30, -1.75)]
+        P_ = [V(g[0]) * (1 - u) ** 3 + V(g[1]) * 3 * u * (1 - u) ** 2 + V(g[2]) * 3 * u * u * (1 - u) + V(g[3]) * u ** 3 for u in (i / 20 for i in range(21))]
+        t.duong(P_, 0.27, 0.13, 0.6, 14, 4.0)
+    for k, x in enumerate((-0.72, -0.25, 0.25, 0.72)):
+        g = [(x * 0.6, -0.80, 0.80), (x, -1.20, -0.10), (x * 1.35, -1.05, -1.20), (x * 1.6, -0.75, -1.95)]
+        P_ = [V(g[0]) * (1 - u) ** 3 + V(g[1]) * 3 * u * (1 - u) ** 2 + V(g[2]) * 3 * u * u * (1 - u) + V(g[3]) * u ** 3 for u in (i / 18 for i in range(19))]
+        t.duong(P_, 0.34, 0.14, 0.7, 14, 4.0)
+    o = t.xuat(col)
+    o.name = "me_toc"
+    return o
+
+
+def me_ngu(col, x_chan, y, z_dem):
+    """Mẹ R6 nằm ngửa đầu về -X, đầu nghiêng 55° về phía máy. Trả về tâm đầu."""
+    da = nhua("Ruoi_Da", R.DA_RENDER, 0.52, 0.2, phat=0.0)
+    da = nhua("Me_Da", "#FFD3A0", 0.52, 0.2, phat=0.03)
+    ao = vai("Me_Ao", "#C98BA6", 0.17)
+    quan = vai("Me_Quan", "#7E6E96", 0.15)
+    than = [khoi("me_than", (0, 0, 1.05), (R.TW, R.TD, R.TORSO_H), ao, col, 0.016, truc=2),
+            ong("me_co_ao", [(-0.11, -0.178, 1.398), (0, -0.182, 1.33), (0.11, -0.178, 1.398)], 0.012, vai("Me_Vien", "#F1D9E2"), col, 8)]
+    for s in (-1, 1):
+        than.append(khoi("me_tay", (s * 0.475, 0.045, 1.11), (R.STUD - 0.06, R.TD - 0.09, 0.56), ao, col, 0.016, truc=2))
+        than.append(khoi("me_ban_tay", (s * 0.475, 0.045, 0.765), (R.STUD - 0.064, R.TD - 0.094, 0.135), da, col, 0.016))
+        than.append(khoi("me_chan", (s * 0.176, 0, 0.36), (R.STUD - 0.004, R.TD - 0.02, 0.68), quan, col, 0.016, truc=2))
+    dau, prof = R._dau(da, col)
+    mat = R._vo_mat(prof, col, "nham_mat_u_u")
+    toc = _toc_me(dau, col)
+    quay = Matrix.Rotation(math.radians(-55), 4, "Z")      # quay mặt về phía máy
+    dat([dau, mat, toc], quay)
+    ca_nguoi = than + [dau, mat, toc]
+    # nằm: đỉnh đầu -> -X, mặt trước -> +Z, ngang người -> +Y
+    B = Matrix(((0, 0, -1, x_chan), (1, 0, 0, y), (0, -1, 0, z_dem + R.TD / 2 + 0.005), (0, 0, 0, 1)))
+    dat(ca_nguoi, B)
+    return B @ V((0, 0, R.HEAD_Z))
+
+
+def zzz(col, goc):
+    m = phat("Zzz_Phat", "#CFE6FF", 1.2)
+    for i, (dx, dz, co) in enumerate(((0.10, 0.34, 0.11), (0.24, 0.50, 0.16), (0.43, 0.71, 0.23))):
+        o = chu(f"z{i}", "Z" if i == 2 else "z", co, m, col, (goc.x + dx, goc.y - 0.05, goc.z + dz), day=0.006, dam=r"C:\Windows\Fonts\ariblk.ttf")
+        o.rotation_euler = (math.radians(90), math.radians(-9 + 7 * i), 0)
+
+
+# ---------------------------------------------------------------- hai bối cảnh
+def den(ten, loai, vt, nhin, mau, cs, co=1.0, bong=False):
+    ld = bpy.data.lights.new(ten, loai)
+    ld.color, ld.energy, ld.use_shadow = mau, cs, bong
+    if loai == "AREA":
+        ld.size = co
+    elif loai == "SUN":
+        ld.angle = math.radians(co)
+    else:
+        ld.shadow_soft_size = co
+    o = bpy.data.objects.new(ten, ld)
+    bpy.context.scene.collection.objects.link(o)
+    o.location = vt
+    o.rotation_euler = (V(nhin) - V(vt)).to_track_quat("-Z", "Y").to_euler()
+    return o
+
+
+def vet_trang(col, nguon, dich, rong=0.34, cao=0.46, k=0.36):
+    """Đèn spot + tấm chắn hình khung cửa 4 ô (máy không thấy) -> vệt trăng vuông vức trên sàn."""
+    sp = den("trang_vet", "SPOT", nguon, dich, mau_tuyen("#7EA8FF"), 1100, 0.015, True)
+    sp.data.spot_size, sp.data.spot_blend = math.radians(46), 0.1
+    q = (dich - nguon).to_track_quat("-Z", "Y").to_matrix().to_4x4()
+    M = Matrix.Translation(nguon.lerp(dich, k)) @ q
+    R_, W, H, t = 1.6, rong / 2, cao / 2, 0.022 / 2
+    for x0, x1, y0, y1 in ((-R_, -W, -R_, R_), (W, R_, -R_, R_), (-W, W, H, R_), (-W, W, -R_, -H), (-t, t, -H, H), (-W, W, -t, t)):
+        o = khoi("chan_sang", ((x0 + x1) / 2, (y0 + y1) / 2, 0), (x1 - x0, y1 - y0, 0.004), nhua("Chan_Sang", "#000000", 1.0, 0.0), col, 0.0)
+        dat([o], M)
+        o.visible_camera = False
+
+
+def nen_troi(mau, manh):
+    w = bpy.data.worlds.new("w")
+    bpy.context.scene.world = w
+    w.use_nodes = True
+    bg = w.node_tree.nodes["Background"]
+    bg.inputs["Color"].default_value = mau
+    bg.inputs["Strength"].default_value = manh
+
+
+def mau_tuyen(h):
+    return P.lin(h)[:3]
+
+
+def phong_ngay():
+    col = col_cua("BC1")
+    lo = (-0.20, 0.55, 1.80, 1.95, True)
+    rong, sau, cao = 6.0, 5.5, 3.4
+    soi = go("Go_Soi", "#B9834F")
+    san_van(col, rong, sau, soi, nhua("Khe_San", "#3A2718", 0.9, 0.05))
+    tuong = vua("Vua_Kem", "#EBDCC8")
+    trang = nhua("Go_Trang", "#F2ECE4", 0.45, 0.3)
+    dinh = phong(col, rong, sau, cao, tuong, trang, lo)
+    y = sau / 2
+    khung_cua(col, lo, y, trang, dinh, (-0.45, 0.0, 0.45), (1.02, 1.49, 1.95))
+    troi_ngoai(col, lo, y, "#FFF2CC", "#9BD0F5", 2.0)
+    teal = vai("Rem_Teal", "#1E6B7B", 0.16)
+    cx, w = lo[0], lo[2]
+    rem(col, cx - w / 2 - 0.34, 1, y - 0.14, 2.95, 0.66, teal)
+    rem(col, cx + w / 2 + 0.34, -1, y - 0.14, 2.95, 0.66, teal)
+    thanh_rem(col, cx - w / 2 - 0.42, cx + w / 2 + 0.42, y - 0.14, 2.99)
+    # bàn học, ghế, sách, cốc, lịch
+    bx, by = 1.18, 1.55
+    dat(ban(col, soi), Matrix.Translation((bx, by, 0)))
+    dat(ghe(col, soi, 0.44), Matrix.Translation((bx + 0.22, by + 0.52, 0)) @ Matrix.Rotation(math.radians(12), 4, "Z"))
+    sach_va_coc(col, bx + 0.33, by + 0.06, 0.70)
+    lich_ban(col, Matrix.Translation((bx - 0.27, by - 0.13, 0.70)) @ Matrix.Rotation(math.radians(-10), 4, "Z"))
+    ruoi = R.tao_ruoi(bieu_cam="cuoi_nhe")
+    ruoi["arm"].location, ruoi["arm"].rotation_euler = (-0.16, 0.55, 0), (0, 0, math.radians(6))
+    # ánh sáng: nắng xiên qua cửa vòm + fill ấm phía trước + hắt teal từ rèm
+    nen_troi((0.55, 0.50, 0.45, 1), 0.35)
+    huong = V((0.22, -0.70, -0.62)).normalized()
+    den("nang", "SUN", V((0, 3, 4)), V((0, 3, 4)) + huong, mau_tuyen("#FFE4B5"), 7.0, 1.2, True)
+    den("key", "AREA", (-1.9, -1.7, 2.6), (0, 0.8, 1.0), (1.0, 0.91, 0.80), 55, 1.6, True)
+    den("fill", "AREA", (1.9, -1.9, 1.5), (0, 0.8, 1.0), (1.0, 0.95, 0.90), 18, 2.2)
+    den("tran", "AREA", (0, 0.4, 3.25), (0, 0.4, 0), (1.0, 0.93, 0.84), 30, 2.4)
+    for x in (cx - w / 2 - 0.05, cx + w / 2 + 0.05):
+        den("teal", "AREA", (x, y - 0.55, 1.35), (cx - 0.2, 0.4, 1.0), mau_tuyen("#5FA8B8"), 9, 0.7)
+    return ruoi
+
+
+def phong_dem():
+    col = col_cua("BC2")
+    lo = (0.55, 0.95, 1.30, 2.45, False)
+    rong, sau, cao = 5.5, 5.0, 3.2
+    toi = go("Go_Dem", "#4A3326", (0.45, 0.6))
+    san_van(col, rong, sau, go("Go_San_Dem", "#66493A"), nhua("Khe_San_Dem", "#120C09", 0.9, 0.0), 8)
+    dinh = phong(col, rong, sau, cao, vua("Vua_Dem", "#1E2636"), nhua("Chan_Dem", "#2C3347", 0.55, 0.25), lo)
+    y = sau / 2
+    khung = nhua("Khung_Dem", "#8A93A8", 0.5, 0.3)
+    khung_cua(col, lo, y, khung, dinh, (0.0,), (1.70,))
+    troi_ngoai(col, lo, y, "#2E4A82", "#10204A", 1.3)
+    m = bpy.data.materials.new("Trang_Sang")
+    m = phat("Mat_Trang", "#E8F1FF", 3.0)
+    ong("trang", [(0.86, y + 0.52, 2.10 + d) for d in (-0.11, -0.095, -0.06, 0, 0.06, 0.095, 0.11)], lambda t: max(0.004, 0.11 * math.sin(math.pi * t) ** 0.5), m, col, 24, dep=0.15)
+    xanh = vai("Rem_Dem", "#283457", 0.16)
+    cx, w = lo[0], lo[2]
+    rem(col, cx - w / 2 - 0.30, 1, y - 0.14, 2.62, 0.58, xanh, 1.30)
+    rem(col, cx + w / 2 + 0.30, -1, y - 0.14, 2.62, 0.58, xanh, 1.30)
+    thanh_rem(col, cx - w / 2 - 0.38, cx + w / 2 + 0.38, y - 0.14, 2.66)
+    # giường + Mẹ
+    gy, gr, z_dem = 1.22, 1.36, 0.54
+    giuong(col, toi, -1.18, 1.10, gy, gr)
+    goi(col, -0.86, gy, z_dem + 0.02)
+    dau = me_ngu(col, 0.89, gy, z_dem + 0.015)
+    chan_dap(col, -0.27, 1.07, gy, gr, z_dem, 0.41)
+    zzz(col, dau)
+    # tủ đầu giường + đèn ngủ tắt
+    tx, ty = -1.10, 2.12
+    khoi("tu", (tx, ty, 0.29), (0.44, 0.44, 0.50), toi, col, 0.018, truc=0)
+    khoi("mat_tu", (tx, ty, 0.555), (0.48, 0.48, 0.035), toi, col, 0.008, truc=0)
+    khoi("ngan", (tx, ty - 0.228, 0.38), (0.36, 0.02, 0.18), toi, col, 0.006, truc=0)
+    khoi("num_ngan", (tx, ty - 0.248, 0.38), (0.05, 0.022, 0.022), nhua("Num", "#8D8F96", 0.3, 0.5, kim=0.9), col, 0.008)
+    ong("de_den", [(tx, ty, 0.57 + d) for d in (0, 0.02, 0.07, 0.13, 0.20, 0.26)], lambda t: 0.095 - 0.08 * min(1, t * 2.2) + 0.03 * math.sin(math.pi * t), nhua("Den_De", "#3A4054", 0.3, 0.5), col, 20)
+    ong("chup", [(tx, ty, 0.80 + d) for d in (0, 0.07, 0.14, 0.21)], lambda t: 0.17 - 0.075 * t, vai("Chup_Den", "#8E8A84", 0.12), col, 28)
+    # ghế cạnh giường + Ruồi ngồi canh
+    goc = math.radians(-42)
+    cho = V((0.54, -0.05, 0))
+    Mg = Matrix.Translation(cho) @ Matrix.Rotation(goc, 4, "Z")
+    dat(ghe(col, toi, 0.525), Mg)
+    ruoi = R.tao_ruoi(bieu_cam="lo_lang_gon_song", tay_xoe=3.0)
+    S.tao_so_nguc("dem", arm=ruoi["arm"])
+    arm = ruoi["arm"]
+    for ten, g in (("dui.R", -90), ("dui.L", -90), ("tay_tren.R", -16), ("tay_tren.L", -16)):
+        pb = arm.pose.bones[ten]
+        Tm = Matrix.Translation(pb.head)
+        pb.matrix = Tm @ Matrix.Rotation(math.radians(g), 4, "X") @ Tm.inverted() @ pb.matrix
+        bpy.context.view_layer.update()
+    arm.location, arm.rotation_euler = cho, (0, 0, goc)
+    bpy.context.view_layer.update()
+    # ánh sáng: trăng xiên qua cửa sổ, phần còn lại do số phát sáng
+    nen_troi((*mau_tuyen("#060A14"), 1), 1.0)
+    huong = V((-0.20, -0.75, -0.57)).normalized()
+    den("trang_sun", "SUN", V((1, 3, 4)), V((1, 3, 4)) + huong, mau_tuyen("#7EA8FF"), 11.0, 0.8, True)
+    vet_trang(col, V((-2.55, -1.05, 2.75)), V((-0.22, -0.42, 0.0)))     # trăng qua cửa sổ hông (ngoài khung): ô sáng trên sàn
+    den("trang_me", "AREA", (-0.2, 0.2, 2.7), (-0.4, 1.2, 0.6), mau_tuyen("#7EA8FF"), 16, 1.4)
+    den("diu", "AREA", (-1.4, -2.0, 2.2), (0, 0.8, 0.8), (0.50, 0.58, 0.85), 16, 2.2)
+    huong_mat = V((math.sin(goc), -math.cos(goc), 0))
+    ben = V((-huong_mat.y, huong_mat.x, 0))
+    den("rim", "AREA", cho - huong_mat * 0.55 + ben * 0.55 + V((0, 0, 1.95)), cho + V((0, 0, 1.45)), mau_tuyen("#7EA8FF"), 30, 0.35)
+    den("cyan_mat", "POINT", cho + huong_mat * 0.46 + V((0, 0, 1.20)), cho, mau_tuyen("#7DF9FF"), 2.0, 0.08)
+    den("am_mat", "AREA", cho + huong_mat * 1.1 - ben * 0.7 + V((0, 0, 1.7)), cho + V((0, 0, 1.45)), (1.0, 0.80, 0.72), 6, 0.6)
+    ruoi["huong"] = huong_mat
+    ruoi["cho"] = cho
+    return ruoi

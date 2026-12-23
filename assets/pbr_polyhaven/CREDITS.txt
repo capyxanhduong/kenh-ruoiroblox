@@ -1,2 +1,3 @@
 Texture PBR: Poly Haven (polyhaven.com), giay phep CC0 1.0.
 - hessian_230: https://polyhaven.com/a/hessian_230 (colormass, Rico Cilliers)
+- bamboo_veneer: https://polyhaven.com/a/bamboo_veneer (Jenelle van Heerden)

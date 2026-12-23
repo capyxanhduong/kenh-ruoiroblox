@@ -23,3 +23,6 @@ Lệch có chủ ý:
 - Tóc Ruồi: **đầu đinh** (mẫu 11 trong `scripts/toc_ruoi.py`, chủ kênh chốt 2026-12-23); số đo tóc phồng ở bảng trên không còn áp dụng cho Ruồi.
 - Ruồi KHÔNG đeo kính (chủ kênh chốt 2026-12-23). `tao_ruoi(kinh=True)` nếu cần bật lại.
 - Tay áo phủ hết cánh tay như video (thay 12% da).
+
+## Đầu (đo lại 2026-12-23 từ 2 ảnh chụp màn hình chủ kênh gửi)
+Rộng ≈ 0,57–0,65 thân, đầu cao và tròn hơn số đo cũ. Đang dựng: **rộng 0,64 / cao 0,625** (1,28 × 1,25 stud; chủ kênh yêu cầu to hơn số đo một chút).

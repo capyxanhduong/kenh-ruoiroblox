@@ -1,4 +1,4 @@
-"""Nhân vật chính Ruồi (15 tuổi) — R6 blocky 40:40:20, 1 stud = 0.35m, cao ~1.75m. Ruồi nhìn -Y, đế giày ở z=0.
+"""Nhân vật chính Ruồi (15 tuổi) — R6 blocky, chân:thân:đầu = 38:38:24, 1 stud = 0.35m, cao 1.84m. Ruồi nhìn -Y, đế giày ở z=0.
 
 Vải: ảnh PBR thật hessian_230 (giữ sớ + normal + roughness, nhuộm màu) qua `pbr_that`.
 Tóc: lọn vát nhọn + nền ôm da đầu (kỹ thuật `tap6_nhan_vat.lon/om/mu_oc` của kenh-duongroblox2).
@@ -19,14 +19,14 @@ from bieu_cam_gneef import ensure_face
 
 V = Vector
 STUD = 0.35
-LIMB_H = TORSO_H = 2 * STUD
 TW, TD = 2 * STUD, STUD                      # thân
-HEAD_H, HEAD_R = 1.02 * STUD, 1.15 * STUD / 2
+LIMB_H = TORSO_H = 2 * STUD                  # tay = thân = chân (chủ kênh chốt); cao chân : thân : đầu = 38 : 38 : 24
+HEAD_H, HEAD_R = 1.25 * STUD, 1.28 * STUD / 2     # 0.625 x 0.64 bề ngang thân (chủ kênh chốt: to hơn số đo một chút)
 HEAD_Z = LIMB_H + TORSO_H + HEAD_H * 0.46    # tâm đầu
 BEVEL = 0.016
 # Số đo lấy từ video @Gneef, xem quy-trinh/so-do-gneef.md
-FACE_W = 0.667                               # bề rộng ảnh mặt (m) -> 2 mắt cách 0.160m
-FACE_DZ = -0.020                             # hạ tâm ảnh mặt so với tâm đầu
+FACE_W = 0.743                               # bề rộng ảnh mặt (m) -> 2 mắt cách 0.160m
+FACE_DZ = -0.025                             # hạ tâm ảnh mặt so với tâm đầu
 EYE_Z = HEAD_Z + FACE_DZ + 0.07 * FACE_W
 GIAY_H = 0.21 * LIMB_H
 TOC_NUA_RONG, TOC_DINH = 0.305, 1.93          # tóc rộng 0.87 thân, đỉnh cao 0.78 thân trên vai
@@ -341,8 +341,8 @@ def tao_ruoi(bieu_cam="cuoi_nhe", location=(0, 0, 0), rot_z=0.0, mo_hoi=False, t
     nhom["than"].append(hop("ruoi_than", (0, 0, LIMB_H + TORSO_H / 2), (TW, TD, TORSO_H), ao, col, uv=True))
     for s, ben in ((-1, "R"), (1, "L")):
         nhom[f"tay.{ben}"].append(hop(f"ruoi_tay_{ben}", (s * (TW / 2 + STUD / 2 + 0.001), 0, LIMB_H + TORSO_H / 2), (STUD, TD, TORSO_H), tay, col, uv=True))
-        nhom[f"dui.{ben}"].append(hop(f"ruoi_chan_{ben}", (s * (STUD / 2 + 0.001), 0, LIMB_H / 2), (STUD - 0.002, TD, LIMB_H), quan, col, uv=True))
-        nhom[f"dui.{ben}"].append(hop(f"ruoi_giay_{ben}", (s * (STUD / 2 + 0.001), -0.014, GIAY_H / 2), (STUD - 0.001, TD + 0.032, GIAY_H), giay, col, 0.030, uv=True))
+        nhom[f"dui.{ben}"].append(hop(f"ruoi_chan_{ben}", (s * (STUD / 2 + 0.001), 0, LIMB_H / 2 + 0.003), (STUD - 0.003, TD, LIMB_H - 0.006), quan, col, uv=True))
+        nhom[f"dui.{ben}"].append(hop(f"ruoi_giay_{ben}", (s * (STUD / 2 + 0.001), -0.014, GIAY_H / 2), (STUD, TD + 0.032, GIAY_H), giay, col, 0.030, uv=True))
         nhom[f"dui.{ben}"].append(hop(f"ruoi_co_giay_{ben}", (s * (STUD / 2 + 0.001), -0.033, GIAY_H - 0.012), (STUD - 0.05, TD - 0.03, 0.014), trang, col, 0.006))
 
     dau, prof = _dau(da, col)
@@ -434,3 +434,35 @@ def tao_ruoi(bieu_cam="cuoi_nhe", location=(0, 0, 0), rot_z=0.0, mo_hoi=False, t
     arm.location, arm.rotation_euler = location, (0, 0, rot_z)
     bpy.context.view_layer.update()
     return {"arm": arm, "mat": mat, "mo_hoi": giot}
+
+
+# ---------------------------------------------------------------- tư thế (xem quy-trinh/ruoi-thong-so.md)
+def dat_tu_the(ruoi, tay_phai=(0, 14, 0), tay_trai=(0, 14, 0), chan_phai=(0, 0, 0), chan_trai=(0, 0, 0),
+               dau=(0, 0, 0), than=(0, 0, 0), vi_tri=None, huong=None):
+    """Đặt tư thế tuyệt đối bằng góc khớp (độ). Gọi lại bao nhiêu lần cũng được.
+
+    tay_* / chan_* = (truoc, ngang, xoay): đưa ra trước, dang sang bên, xoay quanh trục chi.
+    dau / than    = (cui, quay, nghieng): cúi về trước, quay sang trái, nghiêng sang trái (trái/phải của Ruồi).
+    vi_tri = (x, y, z) gốc dưới chân; huong = góc quay cả người (độ), 0 = nhìn -Y.
+    """
+    arm = ruoi["arm"]
+
+    def dat(xuong, R_):
+        pb = arm.pose.bones[xuong]
+        rest = pb.bone.matrix_local
+        p_ = Matrix.Translation(pb.bone.head_local)
+        pb.matrix_basis = rest.inverted() @ p_ @ R_ @ p_.inverted() @ rest
+
+    def quay(goc, truc):
+        return Matrix.Rotation(math.radians(goc), 4, truc)
+
+    for xuong, s, (truoc, ngang, xoay) in (("tay_tren.R", -1, tay_phai), ("tay_tren.L", 1, tay_trai), ("dui.R", -1, chan_phai), ("dui.L", 1, chan_trai)):
+        dat(xuong, quay(-truoc, "X") @ quay(-s * ngang, "Y") @ quay(xoay, "Z"))
+    for xuong, (cui, q, nghieng) in (("dau", dau), ("than", than)):
+        dat(xuong, quay(q, "Z") @ quay(cui, "X") @ quay(nghieng, "Y"))
+    if vi_tri is not None:
+        arm.location = vi_tri
+    if huong is not None:
+        arm.rotation_euler = (0, 0, math.radians(huong))
+    bpy.context.view_layer.update()
+    return ruoi

@@ -15,5 +15,21 @@
    "ao": "hessian_230_ao.jpg",
    "cao": "hessian_230_cao.jpg"
   }
+ },
+ "bamboo_veneer": {
+  "met": [
+   1.0,
+   1.0
+  ],
+  "tac_gia": [
+   "Jenelle van Heerden"
+  ],
+  "map": {
+   "mau": "bamboo_veneer_mau.jpg",
+   "nor": "bamboo_veneer_nor.jpg",
+   "nham": "bamboo_veneer_nham.jpg",
+   "ao": "bamboo_veneer_ao.jpg",
+   "cao": "bamboo_veneer_cao.jpg"
+  }
  }
 }

@@ -11,10 +11,14 @@
 *.ogg
 *.png.tmp
 
-# Generated local caches & render outputs
+# Generated local caches & heavy downloaded asset packs
 assets/textures_gneef/
 assets/faces_gneef/
 assets/maps/
+assets/pbr/
+assets/hdri/
+assets/models/
+assets/fonts/
 out/
 output/
 render_out/
