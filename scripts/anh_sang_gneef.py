@@ -148,18 +148,18 @@ def gan_den_fill_theo_camera(cam_obj, preset: str = "ban_ngay_gneef"):
     is_night = preset == "bao_bang_dem_gneef"
     ldata = bpy.data.lights.new(name="Gneef_FrontFill", type="AREA")
     ldata.shape = "RECTANGLE"
-    ldata.size = 3.2
-    ldata.size_y = 2.4
-    ldata.color = (1.0, 0.96, 0.92) if is_night else (1.0, 0.99, 0.97)
-    ldata.energy = 150.0 if is_night else 115.0
+    ldata.size = 2.6
+    ldata.size_y = 2.0
+    ldata.color = (1.0, 0.96, 0.92) if is_night else (1.0, 0.99, 0.96)
+    # Công suất vừa đủ giữ mặt sáng trong mà KHÔNG làm bạc màu da #FFE0B2
+    ldata.energy = 42.0 if is_night else 22.0
     if hasattr(ldata, "use_shadow"):
         ldata.use_shadow = False
 
     light_obj = bpy.data.objects.new(name="Gneef_FrontFill", object_data=ldata)
     scene.collection.objects.link(light_obj)
     light_obj.parent = cam_obj
-    # Đặt ngay phía trên-trước ống kính và chiếu dọc theo trục -Z của camera
-    light_obj.location = (0.0, 0.35, -0.25)
+    light_obj.location = (0.0, 0.35, -0.35)
     light_obj.rotation_euler = (0.0, 0.0, 0.0)
     return light_obj
 
@@ -178,7 +178,7 @@ def ban_ngay_gneef(scene=None, target: Tuple[float, float, float] = (0.0, 0.0, 1
         scene,
         top_color=(0.24, 0.58, 0.96),
         horizon_color=(0.76, 0.91, 1.0),
-        strength=1.15,
+        strength=1.05,
     )
 
     tx, ty, tz = target
@@ -189,7 +189,7 @@ def ban_ngay_gneef(scene=None, target: Tuple[float, float, float] = (0.0, 0.0, 1
         (tx + 5.0, ty - 6.0, tz + 8.5),
         target,
         color=(1.0, 0.97, 0.91),
-        energy=3.2,
+        energy=2.8,
         use_shadow=True,
     )
     _tao_den(
@@ -198,9 +198,9 @@ def ban_ngay_gneef(scene=None, target: Tuple[float, float, float] = (0.0, 0.0, 1
         "AREA",
         (tx, ty - 4.2, tz + 0.5),
         target,
-        color=(1.0, 0.99, 0.97),
-        energy=120.0,
-        size=3.6,
+        color=(1.0, 0.99, 0.96),
+        energy=28.0,
+        size=3.2,
         use_shadow=False,
     )
     _tao_den(
@@ -210,7 +210,7 @@ def ban_ngay_gneef(scene=None, target: Tuple[float, float, float] = (0.0, 0.0, 1
         (tx - 3.0, ty + 4.0, tz + 3.0),
         target,
         color=(0.90, 0.96, 1.0),
-        energy=95.0,
+        energy=65.0,
         size=2.6,
         use_shadow=False,
     )

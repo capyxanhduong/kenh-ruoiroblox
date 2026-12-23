@@ -411,6 +411,52 @@ def tao_dao_cu_doc_nhanh(
     return obj
 
 
+def tao_goc_pho_vuon_nhanh() -> None:
+    """Bối cảnh góc phố + sân vườn cắt gọn tối ưu render nhanh (< 2s/frame @ 8 samples EEVEE).
+
+    Kế thừa chi tiết cửa sổ thụt sâu + thanh chia `+` + nhà pastel `house_siding` + ngói `roof_shingles`
+    + cây thông nền cao 6.5–9.0m + vỉa hè/lòng đường, nhưng CHỈ dựng vật thể lọt khung hình.
+    """
+    col = _ensure_collection("Gneef_World")
+
+    # Thảm cỏ xanh tươi gọn nhẹ
+    ground = _add_box("Gneef_Lawn", (54.0, 54.0, 0.3), (0.0, 10.0, -0.15), col, bevel=0.0)
+    gan_vat_lieu_gneef(ground, "grass_fresh", roughness=0.80, bump_strength=0.10, uv_scale=0.35)
+
+    # Đường phố ngoại ô ngay phía trước sân (-Y)
+    tao_duong_pho_gneef(length=36.0, loc=(0.0, -6.2, 0.0))
+
+    # Luống đất vườn đinh vuông + hàng rào trắng sạch
+    soil = _add_box("Gneef_GardenPlot", (4.8, 3.6, 0.14), (-2.6, 3.4, 0.07), col, bevel=0.02)
+    gan_vat_lieu_gneef(soil, "studded_soil", uv_scale=0.55)
+
+    fence_f = _add_box("Fence_FrontL", (7.0, 0.22, 1.05), (-5.2, 1.4, 0.525), col, bevel=0.02)
+    gan_vat_lieu_gneef(fence_f, "white_fence", uv_scale=0.85)
+    fence_r = _add_box("Fence_FrontR", (7.0, 0.22, 1.05), (5.2, 1.4, 0.525), col, bevel=0.02)
+    gan_vat_lieu_gneef(fence_r, "white_fence", uv_scale=0.85)
+
+    # 3 ngôi nhà ngoại ô pastel tạo chiều sâu gọn trong khung (không dựng thừa sau lưng camera)
+    tao_nha_ngoai_o((0.0, 9.2, 0.0), rot_z=0.0, wall_hex="#2A7B88", roof_hex="#1E5B66", col=col, ten="House_Center")
+    tao_nha_ngoai_o((-9.2, 10.5, 0.0), rot_z=math.radians(8), wall_hex="#F4D37A", roof_hex="#C99A3B", col=col, ten="House_Left")
+    tao_nha_ngoai_o((9.2, 10.5, 0.0), rot_z=math.radians(-8), wall_hex="#D96459", roof_hex="#A64138", col=col, ten="House_Right")
+
+    # 8 cây thông nền cao 6.5–8.8m khép kín chân trời phía sau (nhẹ, không dư thừa)
+    hcol = _ensure_collection("Gneef_Horizon")
+    pines = [
+        (-13.5, 16.0, 7.6), (-7.0, 17.5, 8.6), (-2.8, 18.0, 7.2),
+        (3.2, 17.8, 8.4), (7.8, 17.0, 7.4), (13.8, 16.0, 8.8),
+        (-5.6, 5.2, 6.6), (5.8, 5.4, 6.8),
+    ]
+    for i, (px, py, ph) in enumerate(pines):
+        tao_cay_thong_roblox((px, py, 0.0), total_height=ph, col=hcol, ten=f"PineFast_{i:02d}")
+
+    # 4 cụm mây khối trắng mềm trên trời
+    mat_cloud = _mat_mau_sach("Gneef_CloudWhite", "#FFFFFF", roughness=0.85)
+    for k, (cx, cy, cz) in enumerate(((-9.0, 22.0, 13.5), (-1.5, 25.0, 15.0), (6.5, 23.0, 14.0), (14.0, 21.0, 13.0))):
+        c = _add_box(f"CloudFast_{k}", (5.2, 2.4, 1.25), (cx, cy, cz), hcol, bevel=0.32)
+        c.data.materials.append(mat_cloud)
+
+
 if __name__ == "__main__":
     print(
         f"Module the_gioi_gneef san sang (FLOOR_H={FLOOR_HEIGHT}m, DOOR={DOOR_W}x{DOOR_H}m, "

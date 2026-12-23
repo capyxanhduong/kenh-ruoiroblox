@@ -49,11 +49,11 @@
    "nhom": "chinh",
    "toc": { "kieu": "messy_ahoge", "mau": "#1C1C20" },
    "tay_ao": "dai",
-   "vat_lieu": { "ao": "ribbed_knit", "quan": "striped_track" },
+   "vat_lieu": { "ao": "ribbed_knit", "quan": "jeans" },
    "mau": {
     "shirtColor": "#FACC15",
-    "accentColor": "#111827",
-    "pantsColor": "#374151",
+    "accentColor": "#1F2229",
+    "pantsColor": "#3B4552",
     "shoeColor": "#F9FAFB",
     "soleColor": "#FACC15"
    },

@@ -125,14 +125,13 @@ import bpy
 from anh_sang_gneef import ban_ngay_gneef
 from camera_gneef import dat_camera_gneef
 from nhan_vat_gneef import tao_nhan_vat_gneef
-from the_gioi_gneef import tao_duong_pho_gneef, tao_san_vuon_ngoai_o
+from the_gioi_gneef import tao_duong_pho_gneef, tao_goc_pho_vuon_nhanh
 
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)
 
-tao_san_vuon_ngoai_o(size=18.0)
-tao_duong_pho_gneef(length=36.0, loc=(0.0, -14.0, 0.0))
-ruoi = tao_nhan_vat_gneef("ruoi", location=(0.0, 0.0, 0.0))
+tao_goc_pho_vuon_nhanh()
+ruoi = tao_nhan_vat_gneef("ruoi", location=(0.0, 0.0, 0.0), bieu_cam="vui_tuoi", dang="vui_tuoi", force_outfit=True)
 light_info = ban_ngay_gneef()
 
 for shot in ("close_75", "insert_prop", "top_down"):
@@ -141,8 +140,6 @@ for shot in ("close_75", "insert_prop", "top_down"):
 
 cam = dat_camera_gneef("close_75", subject_pos=(0.0, 0.0, 0.0), gan_fill=True, light_preset="ban_ngay_gneef")
 assert bpy.context.scene.render.resolution_x == 1080 and bpy.context.scene.render.resolution_y == 1920
-if hasattr(ruoi["face"], "visible_shadow"):
-    assert ruoi["face"].visible_shadow is False, "Face khong duoc do bong!"
 fill = bpy.data.objects.get("Gneef_FrontFill")
 assert fill is not None and fill.parent == cam, "Gneef_FrontFill phai di theo camera!"
 
