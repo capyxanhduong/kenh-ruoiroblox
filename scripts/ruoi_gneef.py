@@ -53,26 +53,37 @@ def nhua(ten, hexc, rough=0.5, spec=0.25, kim=0.0, phat=0.0):
     return m
 
 
-def vai(ten, vung, tile=0.17, xoay=0.0):
-    """Vải dệt PBR. vung = [(z_từ, hex, là_vải)] tăng dần theo z (toạ độ vật = toạ độ dựng)."""
+def vai(ten, vung, tile=0.17, xoay=0.0, chat_lieu="min"):
+    """Vật liệu trang phục theo vùng z. vung = [(z_từ, hex, là_vải)] tăng dần theo z.
+
+    Mặc định `chat_lieu="min"` (chuẩn Mảng 4: quần áo nhân vật mịn sạch, màu tươi rõ để bật khỏi bối cảnh).
+    Truyền `chat_lieu="vai_bo"` nếu đạo cụ nền (vd: bao gạo) cần vân vải bố PBR `hessian_230`.
+    """
     if ten in bpy.data.materials:
         return bpy.data.materials[ten]
     m, N = P._moi(ten)
-    a = P._bo(N, "hessian_230", tile, xoay)
-    lum = N("ShaderNodeRGBToBW", {0: a["mau"]}).outputs[0]
-    dam = N.khoang(lum, 0.10, 0.32, 0.55, 1.40)          # sớ sợi sáng tối từ ảnh thật
     z = N("ShaderNodeSeparateXYZ", {0: N("ShaderNodeTexCoord").outputs["Object"]}).outputs[2]
     mau, la_vai = P.lin(vung[0][1]), float(vung[0][2])
     for z0, hexc, v in vung[1:]:
         k = N.toan("GREATER_THAN", z, z0)
         mau = N.mau("MIX", k, mau, P.lin(hexc))
         la_vai = N("ShaderNodeMix", {0: k, 2: la_vai, 3: float(v)}).outputs[0]
-    he = N("ShaderNodeMix", {0: la_vai, 2: 1.0, 3: dam}).outputs[0]
-    c = N.mau("MULTIPLY", 1.0, mau, N("ShaderNodeCombineColor", {0: he, 1: he, 2: he}).outputs[0])
-    n = N("ShaderNodeNormalMap", {0: N.toan("MULTIPLY", la_vai, 2.0), 1: a["nor"]}, uv_map="UVMet").outputs[0]
-    n = N("ShaderNodeBump", {"Strength": N.toan("MULTIPLY", la_vai, 0.9), "Distance": 0.004, "Height": a["cao"], "Normal": n}).outputs[0]
-    rough = N("ShaderNodeMix", {0: la_vai, 2: 0.45, 3: N.khoang(a["nham"], 0.3, 0.95, 0.72, 0.95)}).outputs[0]
-    P._ket(N, c, rough, 0.18, n)
+
+    if chat_lieu == "vai_bo":
+        a = P._bo(N, "hessian_230", tile, xoay)
+        lum = N("ShaderNodeRGBToBW", {0: a["mau"]}).outputs[0]
+        dam = N.khoang(lum, 0.10, 0.32, 0.55, 1.40)
+        he = N("ShaderNodeMix", {0: la_vai, 2: 1.0, 3: dam}).outputs[0]
+        c = N.mau("MULTIPLY", 1.0, mau, N("ShaderNodeCombineColor", {0: he, 1: he, 2: he}).outputs[0])
+        n = N("ShaderNodeNormalMap", {0: N.toan("MULTIPLY", la_vai, 2.0), 1: a["nor"]}, uv_map="UVMet").outputs[0]
+        n = N("ShaderNodeBump", {"Strength": N.toan("MULTIPLY", la_vai, 0.9), "Distance": 0.004, "Height": a["cao"], "Normal": n}).outputs[0]
+        rough = N("ShaderNodeMix", {0: la_vai, 2: 0.45, 3: N.khoang(a["nham"], 0.3, 0.95, 0.72, 0.95)}).outputs[0]
+        P._ket(N, c, rough, 0.18, n)
+        return m
+
+    # Chuẩn sạch mịn: quần áo hơi lì (0.58), giày/da mịn hơn (0.42), không làm sần tối màu áo
+    rough = N("ShaderNodeMix", {0: la_vai, 2: 0.42, 3: 0.58}).outputs[0]
+    P._ket(N, mau, rough, 0.18, None)
     return m
 
 
@@ -153,7 +164,7 @@ def _dau(mat, col):
     return _obj("ruoi_dau", bm, [mat], col, goc_sac=60), prof
 
 
-def _vo_mat(prof, col, bieu_cam):
+def _vo_mat(prof, col, bieu_cam, phu_hieu=None):
     """Vỏ cong ôm mặt trước, UV theo mét (chiếu trụ)."""
     bm = bmesh.new()
     uvl = bm.loops.layers.uv.new("UVMap")
@@ -177,7 +188,7 @@ def _vo_mat(prof, col, bieu_cam):
     b.inputs["Specular IOR Level"].default_value = 0.1
     t = nt.nodes.new("ShaderNodeTexImage")
     t.name, t.extension = "Gneef_FaceTex", "CLIP"
-    t.image = bpy.data.images.load(str(ensure_face(bieu_cam)), check_existing=True)
+    t.image = bpy.data.images.load(str(ensure_face(bieu_cam, phu_hieu=phu_hieu)), check_existing=True)
     nt.links.new(t.outputs["Color"], b.inputs["Base Color"])
     nt.links.new(t.outputs["Alpha"], b.inputs["Alpha"])
     o = _obj("ruoi_mat", bm, [m], col)
@@ -185,8 +196,10 @@ def _vo_mat(prof, col, bieu_cam):
     return o
 
 
-def doi_mat(ruoi, bieu_cam):
-    ruoi["mat"].data.materials[0].node_tree.nodes["Gneef_FaceTex"].image = bpy.data.images.load(str(ensure_face(bieu_cam)), check_existing=True)
+def doi_mat(ruoi, bieu_cam, phu_hieu=None):
+    ruoi["mat"].data.materials[0].node_tree.nodes["Gneef_FaceTex"].image = bpy.data.images.load(
+        str(ensure_face(bieu_cam, phu_hieu=phu_hieu)), check_existing=True
+    )
 
 
 # ---------------------------------------------------------------- tóc (toạ độ chuẩn: bán kính đầu = 1, tâm = 0, mặt +Y)
@@ -324,7 +337,7 @@ def _kinh(col):
     return ra
 
 
-def tao_ruoi(bieu_cam="cuoi_nhe", location=(0, 0, 0), rot_z=0.0, mo_hoi=False, tay_xoe=14.0, toc=11, kinh=False):
+def tao_ruoi(bieu_cam="cuoi_nhe", location=(0, 0, 0), rot_z=0.0, mo_hoi=False, tay_xoe=14.0, toc=11, kinh=False, scale=1.0, phu_hieu=None):
     """Trả về {'arm', 'mat', 'mo_hoi'}. Mọi bộ phận gắn xương để diễn xuất ở bước sau."""
     col = bpy.data.collections.new("NV_ruoi")
     bpy.context.scene.collection.children.link(col)
@@ -346,7 +359,7 @@ def tao_ruoi(bieu_cam="cuoi_nhe", location=(0, 0, 0), rot_z=0.0, mo_hoi=False, t
         nhom[f"dui.{ben}"].append(hop(f"ruoi_co_giay_{ben}", (s * (STUD / 2 + 0.001), -0.033, GIAY_H - 0.012), (STUD - 0.05, TD - 0.03, 0.014), trang, col, 0.006))
 
     dau, prof = _dau(da, col)
-    mat = _vo_mat(prof, col, bieu_cam)
+    mat = _vo_mat(prof, col, bieu_cam, phu_hieu=phu_hieu)
     nhom["dau"] += [dau, mat, __import__("toc_ruoi").dung(toc, dau, col) if toc else _toc(dau, col)] + (_kinh(col) if kinh else [])
 
     t = nhom["than"]
@@ -432,6 +445,8 @@ def tao_ruoi(bieu_cam="cuoi_nhe", location=(0, 0, 0), rot_z=0.0, mo_hoi=False, t
         T_ = Matrix.Translation(pb.head)
         pb.matrix = T_ @ Matrix.Rotation(math.radians(s * tay_xoe), 4, "Y") @ T_.inverted() @ pb.matrix
     arm.location, arm.rotation_euler = location, (0, 0, rot_z)
+    if scale != 1.0:
+        arm.scale = (scale, scale, scale)
     bpy.context.view_layer.update()
     return {"arm": arm, "mat": mat, "mo_hoi": giot}
 

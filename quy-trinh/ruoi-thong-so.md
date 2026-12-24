@@ -14,12 +14,13 @@ S.tao_so_nguc("dem", arm=ruoi["arm"])                   # (tuỳ cảnh) "dem" =
 R.dat_tu_the(ruoi, tay_phai=(0, 150, 0), dau=(0, 0, -8), vi_tri=(1.0, 0.5, 0), huong=30)
 R.doi_mat(ruoi, "cuoi_tit")
 ```
-Chạy bằng Blender 5.3 (`blender -b --factory-startup --python <file>`). Máy quen có ảnh PBR ở `assets/pbr_polyhaven/` (ảnh `.jpg` không nằm trong git: tải `hessian_230` từ Poly Haven, CC0).
+Chạy bằng Blender 5.3 (`blender -b --factory-startup --python <file>`). **Quần áo Ruồi dùng chất liệu mịn sạch** (không phủ vải bố sần) để nổi bật khỏi bối cảnh; ảnh PBR thật trong `assets/pbr_polyhaven/` chỉ dùng cho **bối cảnh** (gỗ, gạch, đá, cỏ, thảm).
 
 ### `dat_tu_the` (độ; phải/trái là của Ruồi; mỗi lần gọi đặt lại TOÀN BỘ tư thế)
 - `tay_phai`, `tay_trai`, `chan_phai`, `chan_trai` = `(truoc, ngang, xoay)`. Tay mặc định `(0, 14, 0)`, chân `(0, 0, 0)`.
 - `dau`, `than` = `(cui, quay, nghieng)`: cúi trước, quay sang trái, nghiêng sang trái.
 - `vi_tri` = gốc dưới chân; `huong` = xoay cả người, 0 = nhìn -Y.
+- Có thể truyền `scale=...` trong `tao_ruoi(..., scale=0.75)` cho cảnh hồi tưởng lúc nhỏ; người lớn đứng cạnh Ruồi dựng `scale=1.25–1.35`.
 
 | Tư thế | Tham số |
 |---|---|
@@ -49,10 +50,12 @@ Nằm: xem `me_ngu` trong `scripts/boi_canh.py`.
 ## Ngoại hình khoá
 - **Tóc:** đầu đinh TRƠN đen `#141417`, không gai, không chỏm (`toc_ruoi` mẫu 11).
 - **Không kính.**
-- **Da:** `#FFE0B2` (vật liệu dùng albedo `#FFCF8E`).
-- **Hoodie:** trên vàng `#FACC15` 42%, dưới đen than `#1F2229` 58%; mũ sau gáy, 2 dây rút trắng đầu bạc, khoá kéo bạc; tay áo phủ hết tay, chỉ lộ da ở đầu tay.
+- **Da:** `#FFE0B2` (vật liệu dùng albedo `#FFCF8E`, mịn lì sạch).
+- **Hoodie:** chất liệu **mịn sạch** (không vân vải bố sần); trên vàng `#FACC15` 42%, dưới đen than `#1F2229` 58%; mũ sau gáy, 2 dây rút trắng đầu bạc, khoá kéo bạc; tay áo phủ hết tay, chỉ lộ da ở đầu tay.
 - **Quần:** `#3B4552`. **Giày:** trắng `#F9FAFB`, đế vàng. **Túi đeo chéo đen** vai trái → hông phải.
-- **Mặt:** 10 biểu cảm: `cuoi_nhe, cuoi_tit, nham_mat_u_u, o_do, lo_lang_gon_song, can_rang_nham_mat, buon_ba, hoang_so_trang_mat, khoc_nuoc_mat, chet_x_x`.
+- **Mặt (14 biểu cảm chuẩn trong `bieu_cam_gneef.py`):**
+  `cuoi_nhe`, `cuoi_tit`, `tu_dac`, `nghiem_tuc`, `o_do`, `het_to`, `lo_lang_gon_song`, `tuc_gian_mo_mat`, `can_rang_nham_mat`, `buon_ba`, `hoang_so_trang_mat`, `khoc_nuoc_mat`, `nham_mat_u_u`, `chet_x_x`.
+  Hỗ trợ thêm ký hiệu cảm xúc 2D nhẹ sát mặt (`phu_hieu="mo_hoi" | "lap_lanh" | "ngai_tim" | "run"`) khi kịch bản yêu cầu.
 
 ## Kiểm
 `scripts/bang_tu_the.py` → `kenh-ruoiroblox-out\ruoi_tu_the.jpg` (8 tư thế). `scripts/anh_nhan_vat.py` → 4 góc.
