@@ -21,8 +21,9 @@ Làm việc với chủ kênh bằng **tiếng Việt**, nói chuyện gọn, d�
 - `pbr_that.py`: vật liệu vân thật cho **BỐI CẢNH** (gỗ, tường gạch, đá lát, cỏ, thảm) từ `assets/pbr_polyhaven/bo.json`.
 - `boi_canh.py`: tiện ích dựng phòng, gỗ, vữa, chữ 3D làm biển hiệu tiếng Việt.
 - `chat_kenh.py`: **5 bộ không khí ánh sáng & màu sắc** (`ngoai_troi_nang`, `trong_nha_sang`, `trong_nha_lanh`, `den_vang_am`, `dem_lanh_bao`, `toi_kinh_di`) + đèn dịu riêng soi mặt nhân vật chính + đèn viền cho nhân vật bí ẩn.
+- `may_quay.py`: đường cong **camera giật nhanh – phanh êm** (`giat_em`, `dat_cam_giat`) giúp mọi cú bay/lia/phóng có lực thay vì trôi chậm rùa bò.
 - `dao_cu_hoi1.py`: tiện ích dựng nhân vật phụ R6 (`nguoi`), đạo cụ, số phát sáng.
-- `ghep_final.py`: hậu kỳ 1 lệnh chuẩn **`1080×1920`, `30fps`, `-14 LUFS`**, phụ đề **chữ thường 2–4 từ/dòng có tô ĐỎ từ khóa**, hỗ trợ **nhiều đoạn nhạc nền + tiếng động (SFX)**.
+- `ghep_final.py`: hậu kỳ 1 lệnh chuẩn **`1080×1920`, `30fps`, `-14 LUFS`**, phụ đề **chữ thường to đậm 2–4 từ/dòng có tô ĐỎ từ khóa**, hỗ trợ **nhiều đoạn nhạc nền + tiếng động (SFX)**.
 - `bang_tu_the.py`, `anh_nhan_vat.py`, `buoc1_duyet_ruoi.py`, `buoc2_duyet.py`: các script kiểm tra nhanh dáng/góc.
 
 **`_archive/` chỉ là kho lưu trữ:** CẤM đọc, import hoặc copy logic từ `_archive/`. Chủ kênh chỉ định mới mở.
@@ -33,38 +34,32 @@ Làm việc với chủ kênh bằng **tiếng Việt**, nói chuyện gọn, d�
 
 ## 3. Trụ cột 6 mảng (KHÔNG ĐƯỢC VI PHẠM)
 
-1. **Nhịp cắt & cấu trúc (Mảng 1):**
-   - Một tập ~2:35 chia **~95–105 cảnh**, trung bình **1,5–1,7 giây/cảnh** (80–90% nằm trong 1,0–2,5s), nhịp đều từ đầu tới cuối.
-   - **1 ý nhỏ (5–9 chữ) = 1 cảnh**, cắt ngay khi giọng đọc sang ý/hành động mới.
-   - **100% cắt thẳng** (không fade đen, không mờ chồng). Chỉ cắt dồn **0,4–0,7s** ở pha tua nhanh/giật mình; chỉ giữ dài **3–5s** ở 1–2 cảnh lộ bài đắt giá và cảnh chốt cuối.
-   - Ngoại lệ duy nhất: cao trào diễn ra ở **đúng 1 địa điểm + đếm ngược thời gian thực** mới dùng cú máy liền mạch (nhưng cứ 1,5–2,5s vẫn lia/bay sang đối tượng mới).
+1. **Nhịp cắt & tình huống sống (Mảng 1):**
+   - Một tập ~2:35 chia **~95–105 cảnh**, trung bình **1,5–1,7 giây/cảnh** (80–90% nằm trong 1,0–2,5s), 100% cắt thẳng (không fade đen, không mờ chồng).
+   - **CẤM minh họa kiểu ảnh thẻ vô hồn:** Mỗi cảnh phải là **1 hành động / tình huống sống đang diễn ra**, ưu tiên nối chuỗi 2–3 cảnh liên hoàn cho cùng 1 hành động (cầm ảnh sau vai → ôm ảnh vào ngực; lia vào xưởng → cận tay vẽ → góc thấp cháu đi tới). Khi lời nói *"nhiều nhà / chỗ khác"* thì phải đổi sang bối cảnh khác.
+   - Chỉ cắt dồn **0,4–0,7s** ở pha tua nhanh/giật mình; chỉ giữ dài **3–5s** ở 1–2 cảnh lộ bài đắt giá và cảnh chốt cuối.
    - Đi đúng khung **4 chặng:** Luật thị trấn (15–25%) → Chuyện riêng của Ruồi (15–25%) → Biến cố & Cú lật (50–60%) → Kết gọn & câu chốt (8–10%).
 
-2. **Góc máy & khung hình dọc 9:16 (Mảng 2):**
-   - Dùng đúng **5 cỡ khung:** Trung cảnh (45–50%), Cận mặt (20–25%), Cận đồ vật (10–15%), Toàn cảnh (10–15%), Từ trên cao nhìn xuống (1–3 lần/tập để giải thích không gian/khoảng cách).
-   - **Vùng chữ chạy cố định ở 66–70% từ trên xuống** → mặt/mắt nhân vật luôn đặt ở **25–42% trên**, đồ vật/chữ cần đọc đặt ở **20–60%**, không bao giờ bị phụ đề che.
-   - **`use_dof = False`** trên mọi camera, hậu cảnh luôn rõ và kín 100%, không lộ nền trống.
-   - **Hơn 95% cảnh máy quay KHÔNG đứng chết một chỗ:** cảnh #1 (`0:00`) luôn bay/lướt vào mạnh; đa số cảnh tiến chậm 5–15% hoặc trượt/xoay nhẹ êm ái; cảnh căng thẳng/giật mình nghiêng máy **5°–12°**.
-   - Hai cảnh liền nhau trong cùng 1 bối cảnh **bắt buộc đổi cỡ hoặc đổi chiều nhìn** (Rộng ↔ Sát, Sau lưng/Qua vai ↔ Trước mặt, Người nhìn ↔ Thứ đang nhìn).
+2. **Góc máy đa dạng & camera GIẬT NHANH (Mảng 2):**
+   - **KHÔNG BAO GIỜ trượt rùa bò đều 5–10%:** Mọi cú bay/lia/phóng dùng đường cong **giật nhanh – phanh êm (`may_quay.py`: đi ~80% quãng đường trong 0,3–0,4s đầu rồi hãm êm)**. 2 giây đầu (`0:00`) bắt buộc bay vút cực nhanh để hút mắt ngay lập tức.
+   - **85% cảnh đặt góc chéo (20°–45°) & đổi góc gắt liên tục:** xoay vòng **Chéo 3/4, Sau vai thấy tay cầm vật, Cận sát tay hành động, Thấp xéo từ dưới hất lên, Từ trên nhìn xuống tay/đồ vật, Cận mặt** — **CẤM đặt chính diện vuông góc tường lặp lại**. Đổi tiêu cự rõ: ống rộng (`24–30mm`) khi bay/lia nhanh, ống sát (`45–65mm`) khi cận tay/mặt.
+   - **Vùng chữ chạy ở 65–70% Y** → mặt/mắt nhân vật ở **25–42% Y**, đồ vật/chữ ở **20–60% Y**. **`use_dof = False`**, hậu cảnh kín 100%.
 
-3. **Diễn xuất & đổi mặt R6 (Mảng 3):**
-   - Khối R6 cứng (không gập khuỷu, không gập gối). **1 cảnh 1,5s = ĐÚNG 1 hành động vật lý rõ ràng**, vào tư thế gọn trong 0,2–0,4s; khi đứng yên luôn có nhích đầu/thở nhẹ.
-   - **KHÔNG nhép miệng (không lip-sync từng chữ):** khi có thoại trực tiếp chỉ đổi sang mặt há miệng/hét kết hợp cử động đầu/tay.
-   - **Đổi mặt "nhảy tách" ngay giữa cảnh** ở cảnh tâm lý/bất ngờ đúng từ nhấn trong giọng đọc + kèm nhích/quay đầu nhẹ.
-   - **Cho phép dùng có chọn lọc** ký hiệu cảm xúc 2D sát mặt (`mo_hoi`, `lap_lanh`, `ngai_tim`, `run`) ở pha cảm xúc mạnh.
-   - Nhân vật phụ/đám đông chỉ làm **1 động tác lặp đơn giản**; **người lớn cao to hơn Ruồi 1,25–1,35 lần**.
+3. **LUÔN CÓ HÀNH ĐỘNG & CHUYỂN ĐỘNG (Mảng 3):**
+   - **LUẬT SỐ 1: Trong video lúc nào cũng PHẢI có hành động & chuyển động thật** — **CẤM TUYỆT ĐỐI** cảnh nhân vật đứng/ngồi đơ nhìn ống kính. Tay phải luôn chạm/tác động lên đồ vật (cầm ảnh, ôm vào ngực, lật trang, vẽ chữ, ăn cơm, đẩy cửa) hoặc tương tác trực tiếp 2 người.
+   - **Tay thả tự nhiên (`8°–14°`), CẤM dang tay chữ A cứng đơ (`30–40°`).** Khối R6 cứng, vào động tác gọn trong 0,2–0,4s.
+   - **KHÔNG nhép miệng:** khi có thoại trực tiếp chỉ đổi sang mặt há miệng (`het_to`) kèm cử động đầu/tay. Đổi mặt "nhảy tách" giữa cảnh đúng từ nhấn + nhích đầu.
+   - **Cho phép dùng có chọn lọc** ký hiệu 2D sát mặt (`mo_hoi`, `lap_lanh`, `ngai_tim`, `run`). Người lớn cao hơn Ruồi `1,25–1,35` lần.
 
 4. **Bối cảnh, đồ đạc & bề mặt (Mảng 4):**
-   - **Tách chất liệu rõ ràng:** **Nhân vật sạch mịn + chi tiết trang phục sắc nét** (KHÔNG phủ vải bố sần lên quần áo nhân vật); **bối cảnh dùng vân bề mặt thật** (tường gạch, gỗ, đá lát đường, thảm, cỏ).
-   - **Biển chữ tiếng Việt to rõ trong cảnh** (tên tiệm, nhãn cửa phòng, bảng lớp, bảng điện tử...) để đọc ra bối cảnh trong 0,2 giây; lồng tên kênh tự nhiên vào 1–2 biển nền.
-   - Khối gọn vuông vắn, mỗi phòng chỉ cần vỏ kín + đồ phá trống tường + 2–4 món định danh.
-   - **Mỗi tập gom gọn trong 3–5 bối cảnh chính**, tái sử dụng nhiều góc quay. Đạo cụ chủ chốt phóng to 15–25%.
+   - **Nhân vật sạch mịn + chi tiết rõ nét** (KHÔNG phủ vải bố sần lên áo quần); **bối cảnh dùng vân thật** (gạch, gỗ, đá lát, thảm, cỏ) + thảm/đèn bàn/dầm trần tạo độ dày thật.
+   - **Biển chữ tiếng Việt tự nhiên:** treo biển ở ngoài phố/cửa hàng/cơ quan (*TIỆM ẢNH*, *CÔNG AN*, *XƯỞNG VẼ*); trong nhà riêng chỉ dán nhãn nhỏ lên cửa khi cần phân biệt nhiều cửa giống nhau (KHÔNG treo biển "PHÒNG KHÁCH" lên tường nhà riêng).
+   - Gom gọn **3–5 bối cảnh chính/tập**, đạo cụ chủ chốt phóng to 15–25%.
 
 5. **Ánh sáng & màu sắc (Mảng 5):**
-   - Render engine: **EEVEE**, Color Management: **`AgX`** với Look **`AgX - Punchy`**, **`use_dof = False`**.
-   - Đổi ánh sáng rõ rệt theo **5 bộ không khí** (`chat_kenh.py`): Ngoài trời nắng đẹp / Trong nhà sáng (hoặc lạnh) / Đèn vàng ấm / Đêm lạnh & Mưa bão / Cực tối kinh dị.
-   - **Cho phép hậu cảnh & kẻ bí ẩn tối sâu (50–75% khung hình)** ở cảnh đêm/buồn/kinh dị để ra đúng không khí; kẻ bí ẩn đánh viền sáng vai/đầu thay vì chiếu thẳng mặt.
-   - **Luật bất di bất dịch:** **mặt nhân vật chính luôn đủ sáng (sáng hơn nền ~1,5–2,5 lần)** trong mọi loại cảnh; nguồn phát sáng (đèn, LED, phép) phải có quầng mềm và hắt màu lên mặt/sàn gần đó.
+   - **EEVEE + `AgX - Punchy`**, **`use_dof = False`**, dùng 5 bộ không khí trong `chat_kenh.py`.
+   - **Ban ngày ngoài trời:** nắng chiếu chéo tạo **bóng đổ rõ trên đất**, trời xanh đậm có mây rõ, màu tươi đậm — **CẤM** để World quá sáng làm hình bị bạc mờ như phủ sương.
+   - **Ban đêm / kinh dị:** cho phép nền & kẻ bí ẩn tối sâu 50–75% (`den_vien_bi_an`), luôn giữ **mặt nhân vật chính sáng rõ** (`den_mat_chinh`).
 
 6. **Âm thanh & chữ chạy (Mảng 6):**
    - Xuất chuẩn **`1080×1920` (9:16), `30fps`, `-14 LUFS`** (`scripts/ghep_final.py`).

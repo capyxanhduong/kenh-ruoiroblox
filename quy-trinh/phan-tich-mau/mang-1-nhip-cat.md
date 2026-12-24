@@ -16,14 +16,10 @@
 
 ---
 
-## 2. Quy tắc chia cảnh từ kịch bản + giọng đọc: **1 ý nhỏ = 1 cảnh**
-- **Không đợi hết câu mới cắt.** Mỗi câu dài được bẻ thành nhiều **mảnh ý hình ảnh**, mỗi mảnh khoảng **5–9 chữ** (một hơi đọc ngắn ≈ 1,2–2,0 giây).
-- **Nguyên tắc khớp tai – mắt:** Người xem vừa nghe giọng đọc chuyển sang **hành động mới, nhân vật mới, hoặc chi tiết mới** là bấm cắt ngay tại đầu cụm từ đó để mắt thấy liền lập tức. Không để một cảnh đứng lì qua 2–3 ý khác nhau.
-- **Ví dụ cách bẻ 1 câu dài (~6 giây) thành 4 cảnh:**
-  1. Vế giới thiệu hành động (1,0s) → hình nhân vật đang thực hiện hành động.
-  2. Vế sự cố xảy ra (2,0s) → hình sự cố diễn ra ngay lúc đó.
-  3. Vế hậu quả trực tiếp (1,1s) → hình kết quả cận hơn.
-  4. Vế giải thích rộng hơn (1,2s) → hình rộng bao quát toàn cảnh để chốt ý.
+## 2. Quy tắc chia cảnh từ kịch bản + giọng đọc: **1 hành động / tình huống sống = 1 cảnh**
+- **Không đợi hết câu mới cắt.** Mỗi câu dài được bẻ thành nhiều mảnh ngắn (**5–9 chữ** ≈ 1,2–2,0 giây), cắt ngay khi giọng đọc sang ý mới.
+- **Tuyệt đối không minh họa kiểu "ảnh thẻ vô hồn":** Không chỉ đếm cho đủ ~100 cảnh rồi mỗi cảnh đặt 1 người đứng trơ nhìn ống kính. Mỗi cảnh phải có **một hành động hoặc tình huống sống đang diễn ra** (ví dụ: nói *"mất tích"* → bà mẹ khóc ôm ảnh + công an nghiêng người hỏi; nói *"ở với mẹ và ông"* → cả nhà đang ngồi ăn cơm; nói *"nhiều nhà"* → đổi sang nhà khác, không ép quay lại đúng phòng nhân vật chính gây hiểu nhầm).
+- **Nối chuỗi 2–3 cảnh liên hoàn cho cùng 1 hành động:** Thay vì 3 bức tranh rời rạc, hãy bẻ 1 hành động thành 2–3 cú cắt nối đuôi nhau (ví dụ: *góc sau vai cầm ảnh lên → đảo góc ôm ảnh vào ngực*; hoặc *lia nhanh vào xưởng thấy ông vẽ → cắt sát bàn tay dính phấn đang quẹt chữ → cắt góc thấp thấy cháu đi tới*).
 
 ---
 

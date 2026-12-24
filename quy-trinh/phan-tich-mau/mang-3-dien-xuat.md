@@ -4,13 +4,14 @@
 
 ---
 
-## 1. Cấu trúc cơ thể & luật diễn xuất cơ bản
-- **Khối cứng R6 nguyên thanh:** Toàn bộ nhân vật dùng tay chân khối cứng, **không gập khuỷu tay, không gập gối** — xoay gọn quanh khớp vai, khớp hông, khớp cổ và khớp eo.
-- **Tốc độ vào động tác:** Nhanh gọn, dứt khoát (**0,2 – 0,4 giây** để đưa tay lên, cúi xuống, quay người hay giơ đồ). Không chậm rề rà, không múa may thừa động tác.
-- **Luật vàng — 1 cảnh (1,5s) = ĐÚNG 1 hành động vật lý rõ ràng:**
-  - Hành động khớp trực tiếp với lời kể để nhìn nửa giây là hiểu ngay (ví dụ: bịt mũi, bám song sắt lắc nhẹ, vỗ ngực, lắc đầu từ chối, cúi chào, dúi ảnh vào ngăn bàn, hích vai vào cửa, ôm bảng úp mặt khóc, dang hai tay tụ năng lượng).
-- **Chống đơ khi đứng yên:** Nhân vật không đứng chết cứng như tượng — luôn có chuyển động nhẹ (nhích đầu, nghiêng vai, thở/nhún rất nhỏ) trong lúc đứng nghe hoặc nhìn.
-- **Đi bộ / chạy / bò / ngã:** Kiểu Roblox chuẩn — tay và chân đánh ngược chiều đều nhau; chạy thì thân chúi mạnh về trước và tay chân vung rộng hơn; bò/ngã thì xoay cả thân nằm rạp đơn giản.
+## 1. LUẬT SỐ 1 — **Trong video lúc nào cũng PHẢI CÓ HÀNH ĐỘNG & CHUYỂN ĐỘNG** (CẤM ĐỨNG ĐƠ!)
+Đây là điểm sống còn nhất để video có hồn và giữ chân người xem:
+- **KHÔNG BAO GIỜ có 1 cảnh nào nhân vật đứng/ngồi im nhìn ống kính như chụp ảnh thẻ.** Dù chỉ dài 1,2–1,5 giây, trong khung hình **luôn phải có một hành động rõ ràng đang diễn ra**:
+  - **Tay chạm/tác động vào đồ vật thật:** cầm khung ảnh đưa lên, ôm ảnh áp vào ngực, tay lật từng trang sổ, tay lia cọ vẽ chữ, cầm đũa ăn cơm, mở cửa, đẩy cửa, rút đồ trong ngăn bàn.
+  - **Hoặc tương tác trực tiếp 2 người:** người mẹ khóc ôm ảnh còn công an đứng cạnh nghiêng người chỉ tay hỏi; ông lắc đầu còn cháu ngước lên xin; cả nhà ngồi quanh mâm cơm nói chuyện — tuyệt đối không cho 2–3 người đứng xếp hàng ngang nhìn thẳng máy.
+- **Tay thả tự nhiên — CẤM dang tay chữ A cứng đơ:** khi không giơ tay làm hành động, tay thả xuôi sát người (`8°–14°`), **tuyệt đối không để hai tay dang toang ra hai bên (`30–40°`)** như hình nộm.
+- **Khối cứng R6 & tốc độ vào động tác:** tay chân nguyên thanh (không gập khuỷu, không gập gối), vào động tác **nhanh gọn có lực (`0,2–0,4 giây`)**, không trượt rề rà.
+- **Đi bộ / chạy / quay người:** tay chân đánh ngược chiều rõ ràng, thân hơi chúi tới trước; nhân vật lúc nào cũng có cử động (bước tới, cúi xuống, quay phắt đầu, gật/lắc đầu) chứ không bao giờ đứng chết một tư thế.
 
 ---
 

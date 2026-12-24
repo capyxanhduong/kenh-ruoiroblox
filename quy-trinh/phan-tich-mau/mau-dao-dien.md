@@ -37,21 +37,19 @@ Mỗi cảnh trình bày gọn theo đúng mẫu 7 mục (đủ để Claude Cod
 ```markdown
 ### S01 | 0:00.0 – 0:02.0 (2,0s) | Bối cảnh: BC1 | Ánh sáng: ngoai_troi_nang
 - **Lời thoại & phụ đề đỏ:** Ở thị trấn này, ai cũng có *siêu năng lực*
-- **Cỡ khung & góc máy:** Toàn cảnh rộng, hơi cao nhìn xuống nhẹ (`0°`). Hậu cảnh: phố thị trấn + vòng đu quay kín khung.
-- **Bố cục 9:16:** Nhân vật nằm vùng 30–60% Y (chừa trống vùng 66–70% Y cho chữ).
-- **Chuyển động máy & tốc độ:** Bay/lướt vào mạnh từ ngoài phố tiến thẳng vào quảng trường (cảnh #1 hút mắt).
-- **Diễn xuất (đúng 1 hành động):** Ruồi bước đi bình thường về phía trước (`dat_tu_the` đi bộ), người dân nền vẫy tay lặp đơn giản.
-- **Mặt & đổi mặt:** `cuoi_nhe` (giữ nguyên cả cảnh).
-- **Âm thanh:** BGM 1 vào; SFX tiếng ồn phố nhẹ + tiếng *vút* nhẹ đầu cảnh.
+- **Góc máy & tiêu cự:** Chéo 3/4 góc rộng (`26mm`), hơi thấp hất lên (`0°`). Hậu cảnh: phố thị trấn + tiệm ảnh kín khung.
+- **Chuyển động máy (`may_quay.py`):** **Bay vút cực nhanh** xuyên từ ngoài đường lao thẳng qua cửa vào trong (vào nhanh 0,4s đầu, phanh êm).
+- **Hành động & tương tác (BẮT BUỘC có chuyển động):** Ruồi bước nhanh đẩy cửa bước vào, 2 người bên trong quay phắt đầu nhìn theo (tuyệt đối không đứng đơ).
+- **Mặt & đổi mặt:** `cuoi_nhe` → nhảy sang `o_do` ở giây 1,2s + ngẩng đầu nhìn quanh.
+- **Âm thanh:** BGM 1 vào; SFX tiếng *vút* mạnh mở đầu + tiếng mở cửa.
 ```
 
-> **Kiểm soát chất lượng trước khi bàn giao cho Claude Code:**
-> 1. Có cảnh nào >2,5s mà không phải cảnh lộ bài / cảnh chốt cuối không? → Bẻ đôi!
-> 2. Có cảnh nào máy đứng chết 100% không? → Thêm nhích tiến 5–15% hoặc trượt nhẹ!
-> 3. Có 2 cảnh liền nhau cùng cỡ & cùng góc không? → Đổi cỡ (Rộng ↔ Sát) hoặc đổi chiều (Sau lưng ↔ Trước mặt)!
-> 4. Mặt nhân vật chính & đạo cụ chữ có bị rơi xuống vùng chữ phụ đề 66–70% Y không? → Đẩy lên 25–42% Y!
-> 5. Cảnh tâm lý/bất ngờ đã ghi rõ **chữ đổi mặt giữa cảnh + hướng nhích đầu** chưa?
-> 6. Cảnh tối/kinh dị đã ghi rõ `den_mat_chinh` cho Ruồi và `den_vien_bi_an` cho kẻ bí ẩn chưa?
+> **Kiểm soát chất lượng trước khi bàn giao cho Claude Code (5 câu chặn lỗi chết người):**
+> 1. **Mọi cảnh có hành động & chuyển động thật không?** (Có cảnh nào nhân vật đứng đơ nhìn ống kính hoặc dang tay chữ A không? → Sửa ngay thành tay chạm vật / tương tác 2 người!)
+> 2. **Camera có GIẬT NHANH / LIA NHANH (`may_quay.py`) không?** (Có cảnh nào ghi "tiến chậm 8%" rùa bò hay đặt chính diện vuông góc tường lặp lại không? → Đổi góc chéo 20°–45° / sau vai / cận tay / thấp hất lên / từ trên xuống + tăng lực lia!)
+> 3. **2–3 cảnh liên tiếp có nối thành chuỗi hành động mượt không?** (Cầm vật → ôm vật; lia vào phòng → cận tay thao tác → góc thấp nhân vật bước tới).
+> 4. **Mặt nhân vật & vật cần đọc** đã nằm trên vạch 60% Y (né chữ chạy ở 70% Y) chưa?
+> 5. **Biển chữ & ánh sáng:** không treo biển "PHÒNG KHÁCH" trong nhà riêng; ban ngày ngoài trời phải có nắng chéo đổ bóng rõ, trời xanh đậm.
 
 ### Phần 5 — Kế hoạch Âm thanh (`audio_<tap>.json`) & Phụ đề (`sub_<tap>.srt`)
 - Liệt kê bảng mốc đổi nhạc nền, mốc ngắt nhạc 0,5s, và danh sách SFX gắn theo giây.

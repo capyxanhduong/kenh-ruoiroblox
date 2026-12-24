@@ -164,11 +164,13 @@ def tach_cum_2_4_chu(tokens: List[Tuple[str, bool]], max_chars: int = 19, max_wo
 
 
 def _tokens_to_ass(chunk: List[Tuple[str, bool]]) -> str:
-    """Chuyển 1 cụm token (từ, is_red) thành chuỗi ASS có tô đỏ đúng từng từ nhấn, bỏ dấu câu thừa cuối dòng."""
+    """Chuyển 1 cụm token (từ, is_red) thành chuỗi ASS có tô đỏ đúng từng từ nhấn, bỏ dấu câu/ngoặc kép thừa."""
     parts: List[str] = []
     prev_red = False
     for idx, (raw_w, is_red) in enumerate(chunk):
-        w = raw_w.replace("{", "(").replace("}", ")")
+        w = raw_w.replace("{", "(").replace("}", ")").replace('"', "").replace("“", "").replace("”", "")
+        if not w:
+            continue
         # Bỏ dấu phẩy/chấm cuối cụm cho sạch mắt giống kênh mẫu (giữ lại ? ! nếu có)
         if idx == len(chunk) - 1 and len(w) > 1 and w[-1] in (",", ".", ";", ":"):
             w = w[:-1]
@@ -178,7 +180,7 @@ def _tokens_to_ass(chunk: List[Tuple[str, bool]]) -> str:
             prev_red = is_red
         else:
             parts.append(w)
-    if prev_red:
+    if prev_red and parts:
         parts[-1] += f"{{\\c{ASS_WHITE}}}"
     return " ".join(parts)
 
@@ -221,12 +223,12 @@ def tao_file_ass_chuan(
     font_name: str = "Arial Black",
     extra_red: Optional[List[str]] = None,
 ) -> Path:
-    """Sinh file .ass chuẩn Mảng 6: chữ thường 2–4 từ/1 dòng, trắng + từ đỏ, chân chữ 70% Y, hiện thẳng."""
+    """Sinh file .ass chuẩn Mảng 6: chữ thường to đậm 2–4 từ/1 dòng, trắng + từ đỏ, chân chữ 70% Y, hiện thẳng."""
     events = doc_srt_thanh_cum(srt_path, extra_red=extra_red)
     sub_bottom_y = int(round(res_h * 0.70))
     scale = res_w / 1080.0
-    font_size = max(24, int(round(88 * scale)))
-    outline = max(2, int(round(7 * scale)))
+    font_size = max(32, int(round(120 * scale)))
+    outline = max(3, int(round(9 * scale)))
     shadow = max(1, int(round(4 * scale)))
 
     header = (
