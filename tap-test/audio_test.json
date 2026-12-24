@@ -1,0 +1,320 @@
+{
+  "meta": {
+    "tap": "test",
+    "ten_tap": "Quay lưng trong ảnh",
+    "duration_sec": 159.0,
+    "fps": 30,
+    "lufs_target": -14.0,
+    "tp_target": -1.3
+  },
+  "bgm": [
+    {
+      "id": "bgm_1",
+      "chang": "Chặng 1 & 2 (Luật thị trấn & Chuyện riêng của Rô)",
+      "mo_ta": "Nhạc đời thường nhẹ nhàng, tinh nghịch hơi tò mò, tiết tấu đều",
+      "file": "audio/bgm_1_doi_thuong.mp3",
+      "start": 0.0,
+      "end": 68.5,
+      "volume": 0.16,
+      "fade_in": 0.25,
+      "fade_out": 0.8
+    },
+    {
+      "id": "bgm_2",
+      "chang": "Chặng 3 (Biến cố, Cao trào & Cú lật cảm xúc)",
+      "mo_ta": "Nhạc piano & dây nhẹ trầm buồn sâu lắng, dâng ấm áp dần từ khoảnh khắc lật ảnh 6 tuổi",
+      "file": "audio/bgm_2_piano_cam_xuc.mp3",
+      "start": 69.0,
+      "end": 148.5,
+      "volume": 0.17,
+      "fade_in": 0.4,
+      "fade_out": 0.7
+    },
+    {
+      "id": "bgm_3",
+      "chang": "Chặng 4 (Kết gọn & Câu chốt ấm áp)",
+      "mo_ta": "Nhạc ấm áp, tươi sáng dịu dàng khép trọn câu chuyện",
+      "file": "audio/bgm_3_am_ap_ket.mp3",
+      "start": 148.5,
+      "end": 159.0,
+      "volume": 0.17,
+      "fade_in": 0.35,
+      "fade_out": 0.6
+    }
+  ],
+  "duck": [
+    {
+      "start": 79.0,
+      "end": 79.6,
+      "volume": 0.0,
+      "ly_do": "Ngắt nhạc 0.6s đúng khoảnh khắc đêm thứ 5 ông nội bắt đầu từ từ quay lưng trong ảnh gia đình"
+    },
+    {
+      "start": 97.6,
+      "end": 98.1,
+      "volume": 0.0,
+      "ly_do": "Ngắt nhạc 0.5s ngay khoảnh khắc Rô sững sờ phát hiện tấm bảng gỗ sau lưng ông trong ảnh 6 tuổi"
+    }
+  ],
+  "sfx": [
+    {
+      "time": 0.0,
+      "file": "audio/sfx/vut_nhe.wav",
+      "volume": 0.75,
+      "scene": "S01",
+      "mo_ta": "Tiếng vút nhẹ mở đầu cảnh #1"
+    },
+    {
+      "time": 2.1,
+      "file": "audio/sfx/xoet_nhe.wav",
+      "volume": 0.8,
+      "scene": "S02",
+      "mo_ta": "Hiệu ứng hình trong ảnh tự quay lưng"
+    },
+    {
+      "time": 7.8,
+      "file": "audio/sfx/ting_nhe.wav",
+      "volume": 0.7,
+      "scene": "S05",
+      "mo_ta": "Tiếng ting nhẹ khi thấy ảnh còn cười"
+    },
+    {
+      "time": 9.6,
+      "file": "audio/sfx/go_ban_nhe.wav",
+      "volume": 0.65,
+      "scene": "S06",
+      "mo_ta": "Tiếng đặt sổ lên bàn trực ban"
+    },
+    {
+      "time": 18.8,
+      "file": "audio/sfx/lat_trang.wav",
+      "volume": 0.75,
+      "scene": "S11",
+      "mo_ta": "Tiếng mở bìa sổ ảnh"
+    },
+    {
+      "time": 19.8,
+      "file": "audio/sfx/lat_trang.wav",
+      "volume": 0.85,
+      "scene": "S12",
+      "mo_ta": "Lật trang sổ 1"
+    },
+    {
+      "time": 20.5,
+      "file": "audio/sfx/lat_trang.wav",
+      "volume": 0.85,
+      "scene": "S13",
+      "mo_ta": "Lật trang sổ 2"
+    },
+    {
+      "time": 21.5,
+      "file": "audio/sfx/khap_so.wav",
+      "volume": 0.8,
+      "scene": "S14",
+      "mo_ta": "Tiếng khép sổ ảnh"
+    },
+    {
+      "time": 23.9,
+      "file": "audio/sfx/dong_tu.wav",
+      "volume": 0.8,
+      "scene": "S16",
+      "mo_ta": "Tiếng đóng cánh tủ cất ảnh"
+    },
+    {
+      "time": 27.1,
+      "file": "audio/sfx/viet_phan.wav",
+      "volume": 0.75,
+      "scene": "S19",
+      "mo_ta": "Tiếng phấn vẽ lên biển hiệu"
+    },
+    {
+      "time": 40.9,
+      "file": "audio/sfx/chup_anh_tach.wav",
+      "volume": 0.85,
+      "scene": "S27",
+      "mo_ta": "Mẹ bấm máy chụp ảnh sinh nhật"
+    },
+    {
+      "time": 42.5,
+      "file": "audio/sfx/chup_anh_tach.wav",
+      "volume": 0.85,
+      "scene": "S28",
+      "mo_ta": "Tách ảnh năm 6 tuổi"
+    },
+    {
+      "time": 43.1,
+      "file": "audio/sfx/chup_anh_tach.wav",
+      "volume": 0.8,
+      "scene": "S29",
+      "mo_ta": "Tách ảnh tua nhanh"
+    },
+    {
+      "time": 43.7,
+      "file": "audio/sfx/chup_anh_tach.wav",
+      "volume": 0.8,
+      "scene": "S30",
+      "mo_ta": "Tách ảnh tua nhanh"
+    },
+    {
+      "time": 44.3,
+      "file": "audio/sfx/lat_trang.wav",
+      "volume": 0.75,
+      "scene": "S31",
+      "mo_ta": "Tiếng xòe 10 tấm ảnh"
+    },
+    {
+      "time": 63.9,
+      "file": "audio/sfx/chup_anh_tach.wav",
+      "volume": 0.8,
+      "scene": "S42",
+      "mo_ta": "Tách ảnh năm 15 tuổi"
+    },
+    {
+      "time": 66.2,
+      "file": "audio/sfx/dong_ngan_ban.wav",
+      "volume": 0.9,
+      "scene": "S44",
+      "mo_ta": "Rô đẩy sập ngăn bàn giận dữ"
+    },
+    {
+      "time": 69.2,
+      "file": "audio/sfx/gio_dong_nhe.wav",
+      "volume": 0.55,
+      "scene": "S46",
+      "mo_ta": "Tiếng gió mùa đông lạnh"
+    },
+    {
+      "time": 73.5,
+      "file": "audio/sfx/dong_ho_tich_tac.wav",
+      "volume": 0.5,
+      "scene": "S48",
+      "mo_ta": "Tiếng đồng hồ tích tắc đêm khuya"
+    },
+    {
+      "time": 78.2,
+      "file": "audio/sfx/khung_anh_rung.wav",
+      "volume": 0.85,
+      "scene": "S50",
+      "mo_ta": "Tiếng khung ảnh rung có động tĩnh"
+    },
+    {
+      "time": 80.2,
+      "file": "audio/sfx/xoet_tram.wav",
+      "volume": 0.8,
+      "scene": "S52",
+      "mo_ta": "Tiếng hình ông từ từ quay lưng"
+    },
+    {
+      "time": 82.1,
+      "file": "audio/sfx/but_roi.wav",
+      "volume": 0.75,
+      "scene": "S53",
+      "mo_ta": "Tiếng cây bút tuột tay rơi xuống bàn"
+    },
+    {
+      "time": 84.3,
+      "file": "audio/sfx/buoc_chan_go.wav",
+      "volume": 0.65,
+      "scene": "S55",
+      "mo_ta": "Tiếng bước chân lặng lẽ"
+    },
+    {
+      "time": 90.0,
+      "file": "audio/sfx/keo_ngan_ban.wav",
+      "volume": 0.8,
+      "scene": "S58",
+      "mo_ta": "Tiếng kéo ngăn bàn lấy ảnh"
+    },
+    {
+      "time": 93.8,
+      "file": "audio/sfx/lat_trang.wav",
+      "volume": 0.75,
+      "scene": "S60",
+      "mo_ta": "Rút tấm ảnh 6 tuổi"
+    },
+    {
+      "time": 98.1,
+      "file": "audio/sfx/ting_sang.wav",
+      "volume": 0.8,
+      "scene": "S63",
+      "mo_ta": "Khoảnh khắc phát hiện tấm bảng gỗ sau lưng ông"
+    },
+    {
+      "time": 106.7,
+      "file": "audio/sfx/trai_anh_nhanh.wav",
+      "volume": 0.85,
+      "scene": "S67",
+      "mo_ta": "Tiếng trải 9 tấm ảnh ra bàn"
+    },
+    {
+      "time": 111.6,
+      "file": "audio/sfx/lat_trang.wav",
+      "volume": 0.7,
+      "scene": "S70",
+      "mo_ta": "Nhặt tấm ảnh 7 tuổi"
+    },
+    {
+      "time": 114.1,
+      "file": "audio/sfx/lat_trang.wav",
+      "volume": 0.7,
+      "scene": "S72",
+      "mo_ta": "Chuyển sang tấm ảnh 11 tuổi"
+    },
+    {
+      "time": 117.1,
+      "file": "audio/sfx/lat_trang.wav",
+      "volume": 0.7,
+      "scene": "S73",
+      "mo_ta": "Chuyển sang tấm ảnh 12 tuổi"
+    },
+    {
+      "time": 125.2,
+      "file": "audio/sfx/xoet_nhe.wav",
+      "volume": 0.7,
+      "scene": "S78",
+      "mo_ta": "Ông giấu tấm bảng dưới lưng áo nâu"
+    },
+    {
+      "time": 128.4,
+      "file": "audio/sfx/chup_anh_tach.wav",
+      "volume": 0.75,
+      "scene": "S79",
+      "mo_ta": "Mẹ bấm máy đúng lúc ông rút bảng"
+    },
+    {
+      "time": 134.1,
+      "file": "audio/sfx/viet_phan.wav",
+      "volume": 0.75,
+      "scene": "S83",
+      "mo_ta": "Ông vẽ nụ cười bằng phấn trắng"
+    },
+    {
+      "time": 142.3,
+      "file": "audio/sfx/buoc_chan_chay.wav",
+      "volume": 0.85,
+      "scene": "S88",
+      "mo_ta": "Rô chạy ra xưởng"
+    },
+    {
+      "time": 143.1,
+      "file": "audio/sfx/mo_cua_ket.wav",
+      "volume": 0.8,
+      "scene": "S88",
+      "mo_ta": "Đẩy cửa xưởng vẽ"
+    },
+    {
+      "time": 151.6,
+      "file": "audio/sfx/treo_khung.wav",
+      "volume": 0.75,
+      "scene": "S93",
+      "mo_ta": "Treo khung ảnh thứ 10 lên tường"
+    },
+    {
+      "time": 156.5,
+      "file": "audio/sfx/ting_nhe.wav",
+      "volume": 0.65,
+      "scene": "S96",
+      "mo_ta": "Tiếng ting ấm áp chốt phim"
+    }
+  ]
+}
